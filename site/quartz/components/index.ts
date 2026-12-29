@@ -25,6 +25,7 @@ import Flex from "./Flex"
 import ConditionalRender from "./ConditionalRender"
 import PaperMeta from "./PaperMeta"
 import Home from "./Home"
+import AboutLink from "./AboutLink"
 
 export {
   ArticleTitle,
@@ -54,4 +55,5 @@ export {
   ConditionalRender,
   PaperMeta,
   Home,
+  AboutLink,
 }

@@ -101,6 +101,11 @@ function main() {
     fs.writeFileSync(dest, rewritten, "utf8")
   }
 
+  const aboutSource = path.join(siteDir, "about.md")
+  if (fs.existsSync(aboutSource)) {
+    fs.copyFileSync(aboutSource, path.join(contentDir, "about.md"))
+  }
+
   fs.writeFileSync(
     path.join(contentDir, "index.md"),
     [
