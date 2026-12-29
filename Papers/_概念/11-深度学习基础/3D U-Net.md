@@ -15,6 +15,7 @@ aliases: [3DUNet, 3D U-Net, 3D UNet]
 
 ## 代表工作
 - [[M2SUXNet]]: Table 6 中作为对比基线（3DUNet 2015，Dice 70.71% / IoU 54.69% / Precision 89.69%）。
+- [[MAPNet]]: Table 2 中作为 3D 对比基线（UNet-3D，在 3D CT 上分割后投影到 2D 比较，Dice 43.08 ± 8.32%、IoU 28.85 ± 5.19%）；原文未交代其训练配置与是否下采样。
 
 ## 相关概念
 - [[3D ResU-Net]]
