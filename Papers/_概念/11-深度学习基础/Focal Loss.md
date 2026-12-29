@@ -19,6 +19,7 @@ $$
 
 ## 代表工作
 - [[SA-FracNet]]: §III-B 3D RetinaNet 检测器。
+- [[M2SUXNet]]: Table 3 损失消融中 Dice+Focal 为 73.85% Dice，低于 Dice+BCE 的 75.34%；作者归因于与 Dice 作用重叠且早期训练梯度波动大。
 - RetinaNet（Lin et al. [47]）。
 
 ## 相关概念

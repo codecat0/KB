@@ -20,7 +20,9 @@ $$
 
 ## 代表工作
 - [[SA-FracNet]]: Eq. (4) 分割损失组成部分。
+- [[M2SUXNet]]: 与 BCE 按 $\lambda_1=0.5,\lambda_2=1$ 加权组合（Eq. [12]）；Table 3 中 Dice+BCE（75.34%）优于单 Dice（74.82%）与 Dice+Focal（73.85%）。
 
 ## 相关概念
 - [[交叉熵损失]]
+- [[Dice系数]]
 - [[3D ResU-Net]]
