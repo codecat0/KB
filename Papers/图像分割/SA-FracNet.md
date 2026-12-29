@@ -10,7 +10,6 @@ image_source: local
 created: 2026-12-28
 ---
 
-# 论文笔记：A Robust Shape-Aware Rib Fracture Detection and Segmentation Framework With Contrastive Learning
 
 ## 锐评
 
