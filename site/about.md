@@ -48,10 +48,5 @@ description: 关于作者、研究版图与知识库维护说明
 ## 外部入口
 
 - **GitHub**：[codecat0/KB](https://github.com/codecat0/KB)
-- **学术主页 / 联系方式**：可在本页底部补充 Google Scholar、ORCID、邮箱或简历 PDF 链接
-
-<!-- 在这里补充公开的学术主页与联系方式，例如：
-- Google Scholar：https://scholar.google.com/...
-- ORCID：https://orcid.org/...
-- Email：you@example.com
--->
+- **学术主页**：[个人学术档案](https://scholar.google.com/citations?hl=zh-CN&user=6rkSrCgAAAAJ&authuser=1&scilu=&scisig=ANhW0C4AAAAAazM2Motk8KfW8-2inu-89tF-lA8&gmla=AD5itApKYi1xkteZUigDnKDrCM49lpmx496b8hPiiguEUsn0CSRhc0rTplGG2Q0AdHVrajyEwSQkiFAb-BZ_vs7m10ceuaTH0dKFjyyHcrQ&sciund=13633187516326979208)
+- **联系方式** ： 2049413359@qq.com
