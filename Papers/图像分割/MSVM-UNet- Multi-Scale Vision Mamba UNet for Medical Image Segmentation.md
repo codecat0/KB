@@ -25,7 +25,7 @@ Code: https://github.com/gndlwch2w/msvm-unet
 
 ## **3. 创新方法**
 
-[![](https://pic1.imgdb.cn/item/67fccb8c88c538a9b5d0bbb6.png)](https://pic1.imgdb.cn/item/67fccb8c88c538a9b5d0bbb6.png)
+[![|640x406](https://pic1.imgdb.cn/item/67fccb8c88c538a9b5d0bbb6.png)](https://pic1.imgdb.cn/item/67fccb8c88c538a9b5d0bbb6.png)
 
 MSVM-UNet采用了一个U型分层次编码器-解码器架构，并在编码器与解码器之间采用了short-cut连接。
 
