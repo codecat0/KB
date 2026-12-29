@@ -3,7 +3,7 @@ import * as Plugin from "./quartz/plugins"
 
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "科研笔记",
+    pageTitle: "CodeCat's 科研笔记",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,

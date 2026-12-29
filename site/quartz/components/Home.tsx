@@ -91,7 +91,7 @@ const Home: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => 
     <div class="home">
       <div class="home-hero">
         <p class="home-kicker">RESEARCH NOTES</p>
-        <h1 class="home-title">科研笔记</h1>
+        <h1 class="home-title">CodeCat's 科研笔记</h1>
         <p class="home-lede">医学影像论文精读、方法梳理与概念沉淀</p>
         <p class="home-stats">
           {papers.length} 篇论文笔记 · {conceptCount} 篇概念笔记 · {sortedCategories.length} 个研究方向

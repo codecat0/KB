@@ -105,7 +105,7 @@ function main() {
     path.join(contentDir, "index.md"),
     [
       "---",
-      "title: 科研笔记",
+      "title: \"CodeCat's 科研笔记\"",
       "description: 医学影像论文精读、方法梳理与概念沉淀",
       "---",
       "",
