@@ -1,1 +1,6 @@
 .obsidian
+site/node_modules/
+site/public/
+site/.quartz-cache/
+site/content/
+site/tsconfig.tsbuildinfo
