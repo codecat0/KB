@@ -10,8 +10,6 @@ image_source: local
 created: 2026-12-29
 ---
 
-# 论文笔记：Multi-stream and multi-scale fusion rib fracture segmentation network based on UXNet
-
 ## 锐评
 
 > **判决**：⚠️ 增量有限、需补证。在 3D UX-Net 上叠加双尺度输入 + NAM 式通道加权融合（M2SF）和解码端双分支通道混洗注意力（EA），模块设计与消融链在主文内自洽，但 75.34% Dice 来自把 RibFrac 500 例有标注数据自行重划为 395/50/55 的 55 例测试集，不能与官方 160 例测试集结果比较；标题和摘要主打的「细长形骨折分割提升」只有可视化示例、没有分形状量化指标；只报 Dice/IoU/Precision，不报召回、FROC 或 95HD，精度高而 Dice 中等，按公式反推召回约 63%（推断）。值得借鉴的是双尺度融合与解码注意力的结构位置；不值得当作 RibFrac SOTA 复现。
