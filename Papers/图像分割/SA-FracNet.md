@@ -34,7 +34,7 @@ created: 2026-12-28
 1. **评测口径未对齐官方测试集**：主文称 "public test set (80 samples)"，按 RibFrac 官方划分（train 420 / val 80 / test 160）更可能是 80 例验证集——属于 Level B 证据，不是 160 例官方测试集（§IV 未给划分细节，指向补充 S.II；本次未读补充）。其 92.64% / Dice 75.46 不能与官方测试集上 FracNet+ 的 FROC 84.29 / Sens 92.17 / Dice 67.22 或其它自报数值做同一排名；另外 80 例若参与过调参/模型选择，报告值可能偏乐观（推断）。
 2. **主文没有消融**：作者称消融与分析在补充 S.VII（§IV 开头），主文没有对预训练、重叠采样、镜像负样本、SDM、dithering、面积阈值后处理的单独消融。因此本文能证明的是「三阶段整体在同一套复现实验里优于基线」，不能证明「收益来自哪个模块」——这是证据不足，不是已证明无效（补充中是否有消融尚未核实）。
 3. **分割评测协议未交代**：所有分割模型都基于 SA-FracNet 的检测框（§IV-B），但 Dice/95HD 是病灶级还是全图、是否只在真阳性检测上计算、使用原始 RibFrac 标注还是修正标注（2023 年工作应早于 GTRefined）均不在主文，需查补充 S.III/S.IV；这直接决定与其它论文数值能否对比。
-4. **公式、文本、伪代码存在不一致**（详见关键公式与 Algorithm 1）：
+4. **公式、文本、伪代码存在不一致**（详见「方法详解」模块 1 的 Eq. (1)–(3)、Algorithm 1 与模块 3 的 Eq. (4)–(9)）：
    - §III-A2 正文说「距离大于 $\lambda$ 判为正样本」，而 Eq. (1) 写 $d(i,j)\le\lambda$ 为 1，两者矛盾，且正文未给出 $\lambda$ 数值；
    - Eq. (2) 把 Algorithm 1 中表示两个采样块的 $\chi^+/\chi^-$ 复用来表示正/负像素集合，且未说明是否排除锚点 $i$ 自身；
    - Algorithm 1 的 `iter` 没有自增（按字面会死循环），`d ≥ ω` 把中心坐标与平均灰度阈值混写，重叠比例条件写成 `χ+ ∩ χ− ≤ [0.7, 0.9]`，算法名 "Rib Region Coupling Sampling" 与正文 "overlapped rib region sampling" 也不一致；
@@ -115,11 +115,23 @@ SA-FracNet 是**三阶段级联**框架（Fig. 1）：
 - **阶段 C（分割，检测结果驱动）**：检测框抖动采样 → 重采样到 $48^3$ → 3D ResUNet 编码-解码双分支（语义分割图 / [[符号距离图|SDM]]）→ FSA loss → 置信度融合与假阳性抑制 → 输出骨折灶 3D 掩膜。
 - **输出**：3D 骨折检测框 + 骨折灶分割结果。
 
+#### Figure 1: Schematic view of SA-FracNet / SA-FracNet 三阶段框架
+
+![[SA-FracNet_fig1_framework.jpg]]
+
+**说明**：SA-FracNet 整体架构，包含 (a) 像素级对比学习预训练模型（Unlabeled CT → 重叠采样/增强 → Momentum Encoder $F_m$ 与 Encoder $F$ → Projection → $f_2$、$f_1$ → Negative Sample Queue 与 $\mathcal{L}_{\text{PIX}}$，以及动量更新 Momentum Update）、(b) 下游骨折检测模型（Labeled CT → 采样 patch → ResNeXt Backbone（Initialized Weights 来自 $F(\cdot)$）→ Detection Network → 骨折检测结果 Fracture Detection Result）、(c) 骨折形状感知多任务分割网络（Fracture Detected CT → Sampling → Encoder-Decoder 多任务分割模型 → Semantic Segmentation Branch 用 $\mathcal{L}_{CE}+\mathcal{L}_{Dice}$、Boundary Segmentation Branch 用 $\mathcal{L}_{SDM}$）。
+
 ### 核心模块
 
 #### 模块 1：像素级对比学习预训练（§III-A，Fig. 1(a)，Fig. 2）
 
 **设计动机**：CT 前景简单（肋骨），把每个像素视为单独类别并区分空间上接近的像素，即可让模型学到肋骨的形状分布，为边界敏感的下游任务提供表征。
+
+#### Figure 2: Diagram of the overlapped rib region sampling algorithm / 重叠肋骨区域采样示意图
+
+![[SA-FracNet_fig2_overlap_sampling.png]]
+
+**说明**：无标注 CT 中红色框 $\chi^+$ 与蓝色框 $\chi^-$ 为两个重叠采样块；经 Encoder 后得到特征图，重叠区域 $S$（黄色框内）中空间相近的像素构成 Positive Pair（绿箭头），其它构成 Negative Pair（红箭头）。该采样使同一位置的像素在不同视图中形成正样本对，支撑像素级对比学习。
 
 **重叠肋骨区域采样（§III-A1，Algorithm 1）**：
 - 利用 CT 值（HU）先验：肋骨通常位于 400–1000 HU。
@@ -128,11 +140,79 @@ SA-FracNet 是**三阶段级联**框架（Fig. 1）：
 - 下限保证足够多的正样本对；上限防止两块过于相似，避免对比学习 collapse。
 - 每幅 CT 采样 $k$ 对；实际预训练块为 $64\times64\times64$。
 
+##### Algorithm 1: 肋骨区域耦合采样算法（Rib Region Coupling Sampling Algorithm）
+
+```
+INPUT: 无标注肋骨 CT 数据集 D_u = {(X_u^i)}_{i=1}^m；单幅 CT 内重叠采样次数 k；
+       采样区域像素平均灰度阈值 ω；坐标偏移上界 d_max；大小为 H×W×D 的采样对 χ+、χ−
+OUTPUT: 重叠区域样本对集合 D_u^s
+
+For each CT image X_u^i in D_u, iter k times, iter ← 0
+  While iter ≤ k:
+    随机选中心点 d = (x,y,z)，且 d ≥ ω
+    裁取区域 χ+ = H×W×D 并计算区域内平均 CT 值
+    If χ+ ≤ ω then 回到重新选择 χ+
+    从 [−d_max, d_max] 生成 (dx, dy, dz)，χ− ← (x+dx, y+dy, z+dz)
+    If χ+ ∩ χ− ≤ [0.7, 0.9] then 回到重新选择 χ−
+    D_u^s ← D_u^s + [χ+, χ−]
+  end while
+```
+
+**说明**：伪代码存在若干不严谨处（`iter` 未自增、`d ≥ ω` 混用坐标与灰度阈值、重叠比例条件写作 `≤ [0.7, 0.9]`），复现需按 §III-A1 文字描述理解。实际设置：重叠比例 $[0.7,0.9]$，预训练块 $64\times64\times64$，$\tau=0.3$，ResNeXt 各段通道 {32,64,128,256}。
+
 **预训练网络（§III-A2，Fig. 1(a)）**：
 - 常规编码器 $F(\cdot)$ 与动量编码器 $F_m(\cdot)$ 均采用 3D [[ResNeXt]]，动量更新方式同 [[MoCo-v2]] [34]；因 CT 为单通道、语义弱于自然图像，残差块输出通道降为 `{32,64,128,256}` 以防过拟合。
 - 投影头 $p(\cdot)$：$1\times1$ 卷积 4096 通道 → BatchNorm → ReLU → $1\times1$ 卷积 256 通道。
 - 正负对：把两视图特征图的每个像素 warp 回原始 3D 空间，计算欧氏距离 $d(i,j)$，按阈值 $\lambda$ 判定（Eq. (1)）；另设 Negative Sample Queue 提供负样本。
 - 损失：逐像素 InfoNCE（Eq. (2)，温度 $\tau=0.3$），在重叠区域 $S$ 上对两侧像素求平均（Eq. (3)）。
+
+##### 公式 1: 正负像素对判定（[[像素级对比学习|空间距离阈值]]）
+
+$$
+A(i,j)=\begin{cases}
+1 & \text{if } d(i,j)\le \lambda\\
+0 & \text{if } d(i,j) > \lambda
+\end{cases}
+$$
+
+**含义**：把两视图特征图 $f_1$、$f_2$ 的像素 warp 回原始 3D 空间后，用欧氏距离 $d(i,j)$ 是否超过阈值 $\lambda$ 判定像素对是否同类（正对）。
+
+**符号说明**：
+- $A(i,j)$：像素对指示值（1 为正，0 为负）
+- $i$：来自特征图 $f_1$ 的像素；$j$：来自特征图 $f_2$ 的像素（原文 "i, and j donate the pixel from the feature map f1 and f2"）
+- $d(i,j)$：两像素在原始 3D 空间的欧氏距离
+- $\lambda$：距离阈值（正文未给数值）
+
+> ⚠️ 原文 §III-A2 的文字写「distance is larger than a threshold λ」为正样本，与 Eq. (1) 方向相反；按对比学习惯例应以公式（$d\le\lambda$ 为正）为准。
+
+##### 公式 2: 逐像素对比损失（[[InfoNCE损失]]）
+
+$$
+\mathcal{L}_{\text{pix}}(i)=-\log\frac{\sum_{j\in\chi^+}\exp\left(\cos(x_i,x'_j)/\tau\right)}
+{\sum_{j\in\chi^+}\exp\left(\cos(x_i,x'_j)/\tau\right)+\sum_{k\in\chi^-}\exp\left(\cos(x_i,x'_k)/\tau\right)}
+$$
+
+**含义**：对重叠区域中的像素 $i$，最大化其与正像素特征相似度在所有正/负像素中的 softmax 比例（原文排版整理后的形式）。
+
+**符号说明**：
+- $i$：两视图重叠部分中的像素
+- $x_i$：像素 $i$ 经投影头输出的特征；$x'_j, x'_k$：来自另一视图的正/负像素特征
+- $\chi^+$、$\chi^-$：正像素集合与负像素集合（注意与 Algorithm 1 中表示采样块的 $\chi^+,\chi^-$ 同名冲突）
+- $\cos(\cdot,\cdot)$：余弦相似度
+- $\tau$：温度超参，原文取 0.3
+
+##### 公式 3: 重叠区域总对比损失
+
+$$
+\mathcal{L}_{\text{PIX}}=\frac{\sum_{i\in S}\mathcal{L}_{\text{pix}}(i)+\sum_{j\in S}\mathcal{L}_{\text{pix}}(j)}{2|S|}
+$$
+
+**含义**：在重叠区域 $S$ 上对两视图两侧像素的逐像素损失求平均。
+
+**符号说明**：
+- $S$：两采样块的重叠区域（$\chi^+\cap\chi^-$）
+- $|S|$：重叠区域的像素数
+- $\mathcal{L}_{\text{pix}}(\cdot)$：公式 2 的逐像素对比损失
 
 #### 模块 2：微调骨折检测模型（§III-B，Fig. 1(b)）
 
@@ -160,59 +240,7 @@ SA-FracNet 是**三阶段级联**框架（Fig. 1）：
   1. 分割置信度 $p_{\text{seg}}$ 取分割区域 $\Omega$ 内所有像素预测置信度的均值（Eq. (8)），最终置信度 $p=0.5\,p_{\text{det}}+0.5\,p_{\text{seg}}$（Eq. (9)）；若 $p_{\text{seg}}<0.5$，该骨折病灶分割视为假阳性并删除；
   2. 删除像素总数小于 100 的微小分割预测（经验阈值，针对噪声与伪影）。
 
----
-
-## 关键公式
-
-### 公式 1: 正负像素对判定（[[像素级对比学习|空间距离阈值]]）
-
-$$
-A(i,j)=\begin{cases}
-1 & \text{if } d(i,j)\le \lambda\\
-0 & \text{if } d(i,j) > \lambda
-\end{cases}
-$$
-
-**含义**：把两视图特征图 $f_1$、$f_2$ 的像素 warp 回原始 3D 空间后，用欧氏距离 $d(i,j)$ 是否超过阈值 $\lambda$ 判定像素对是否同类（正对）。
-
-**符号说明**：
-- $A(i,j)$：像素对指示值（1 为正，0 为负）
-- $i$：来自特征图 $f_1$ 的像素；$j$：来自特征图 $f_2$ 的像素（原文 "i, and j donate the pixel from the feature map f1 and f2"）
-- $d(i,j)$：两像素在原始 3D 空间的欧氏距离
-- $\lambda$：距离阈值（正文未给数值）
-
-> ⚠️ 原文 §III-A2 的文字写「distance is larger than a threshold λ」为正样本，与 Eq. (1) 方向相反；按对比学习惯例应以公式（$d\le\lambda$ 为正）为准。
-
-### 公式 2: 逐像素对比损失（[[InfoNCE损失]]）
-
-$$
-\mathcal{L}_{\text{pix}}(i)=-\log\frac{\sum_{j\in\chi^+}\exp\left(\cos(x_i,x'_j)/\tau\right)}
-{\sum_{j\in\chi^+}\exp\left(\cos(x_i,x'_j)/\tau\right)+\sum_{k\in\chi^-}\exp\left(\cos(x_i,x'_k)/\tau\right)}
-$$
-
-**含义**：对重叠区域中的像素 $i$，最大化其与正像素特征相似度在所有正/负像素中的 softmax 比例（原文排版整理后的形式）。
-
-**符号说明**：
-- $i$：两视图重叠部分中的像素
-- $x_i$：像素 $i$ 经投影头输出的特征；$x'_j, x'_k$：来自另一视图的正/负像素特征
-- $\chi^+$、$\chi^-$：正像素集合与负像素集合（注意与 Algorithm 1 中表示采样块的 $\chi^+,\chi^-$ 同名冲突）
-- $\cos(\cdot,\cdot)$：余弦相似度
-- $\tau$：温度超参，原文取 0.3
-
-### 公式 3: 重叠区域总对比损失
-
-$$
-\mathcal{L}_{\text{PIX}}=\frac{\sum_{i\in S}\mathcal{L}_{\text{pix}}(i)+\sum_{j\in S}\mathcal{L}_{\text{pix}}(j)}{2|S|}
-$$
-
-**含义**：在重叠区域 $S$ 上对两视图两侧像素的逐像素损失求平均。
-
-**符号说明**：
-- $S$：两采样块的重叠区域（$\chi^+\cap\chi^-$）
-- $|S|$：重叠区域的像素数
-- $\mathcal{L}_{\text{pix}}(\cdot)$：公式 2 的逐像素对比损失
-
-### 公式 4: 分割图损失（[[交叉熵损失]] + [[Dice损失]]）
+##### 公式 4: 分割图损失（[[交叉熵损失]] + [[Dice损失]]）
 
 $$
 \begin{aligned}
@@ -228,7 +256,7 @@ $$
 - $G_t$：第 $t$ 个像素的 GT 标签；$P_t$：第 $t$ 个像素的预测
 - $\epsilon$：防止除零的极小值
 
-### 公式 5: SDM 真值（[[符号距离图]]）
+##### 公式 5: SDM 真值（[[符号距离图]]）
 
 $$
 G_{\text{SDM}}=\begin{cases}
@@ -245,7 +273,7 @@ $$
 - $\|i-j\|_2$：像素 $i$ 与边界上最近点 $j$ 的欧氏距离
 - 注：原文称 GT 归一化到 $[-1,1]$，但未说明距离的缩放常数
 
-### 公式 6: SDM 回归损失
+##### 公式 6: SDM 回归损失
 
 $$
 \mathcal{L}_{\text{SDM}}=\text{MSE}(P_{\text{SDM}},G_{\text{SDM}})
@@ -257,7 +285,7 @@ $$
 - $P_{\text{SDM}}$：SDM 分支预测；$G_{\text{SDM}}$：SDM 真值
 - $\text{MSE}$：均方误差
 
-### 公式 7: 骨折形状感知损失（FSA loss）
+##### 公式 7: 骨折形状感知损失（FSA loss）
 
 $$
 \mathcal{L}_{\text{FSA}}=\mathcal{L}_{\text{Seg}}+\alpha\times\mathcal{L}_{\text{SDM}}
@@ -270,7 +298,7 @@ $$
 - $\mathcal{L}_{\text{Seg}}$：公式 4 的分割损失
 - $\mathcal{L}_{\text{SDM}}$：公式 6 的 SDM 损失
 
-### 公式 8: 分割置信度
+##### 公式 8: 分割置信度
 
 $$
 p_{\text{seg}}=\frac{1}{|\Omega|}\sum_{i\in\Omega}p_i
@@ -283,7 +311,7 @@ $$
 - $p_i$：分割模型在像素 $i$ 的预测置信度，范围 $[p_0,1]$
 - $p_0$：分割模型置信度阈值；置信度大于 $p_0$ 的像素区域判为骨折病灶区域
 
-### 公式 9: 最终骨折置信度
+##### 公式 9: 最终骨折置信度
 
 $$
 p=0.5\times p_{\text{det}}+0.5\times p_{\text{seg}}
@@ -295,83 +323,6 @@ $$
 - $p_{\text{det}}$：检测模型的检测框置信度
 - $p_{\text{seg}}$：公式 8 的分割置信度
 - $p$：最终骨折置信度
-
-### Algorithm 1: 肋骨区域耦合采样算法（Rib Region Coupling Sampling Algorithm）
-
-```
-INPUT: 无标注肋骨 CT 数据集 D_u = {(X_u^i)}_{i=1}^m；单幅 CT 内重叠采样次数 k；
-       采样区域像素平均灰度阈值 ω；坐标偏移上界 d_max；大小为 H×W×D 的采样对 χ+、χ−
-OUTPUT: 重叠区域样本对集合 D_u^s
-
-For each CT image X_u^i in D_u, iter k times, iter ← 0
-  While iter ≤ k:
-    随机选中心点 d = (x,y,z)，且 d ≥ ω
-    裁取区域 χ+ = H×W×D 并计算区域内平均 CT 值
-    If χ+ ≤ ω then 回到重新选择 χ+
-    从 [−d_max, d_max] 生成 (dx, dy, dz)，χ− ← (x+dx, y+dy, z+dz)
-    If χ+ ∩ χ− ≤ [0.7, 0.9] then 回到重新选择 χ−
-    D_u^s ← D_u^s + [χ+, χ−]
-  end while
-```
-
-**说明**：伪代码存在若干不严谨处（`iter` 未自增、`d ≥ ω` 混用坐标与灰度阈值、重叠比例条件写作 `≤ [0.7, 0.9]`），复现需按 §III-A1 文字描述理解。实际设置：重叠比例 $[0.7,0.9]$，预训练块 $64\times64\times64$，$\tau=0.3$，ResNeXt 各段通道 {32,64,128,256}。
-
----
-
-## 关键图表
-
-### Figure 1: Schematic view of SA-FracNet / SA-FracNet 三阶段框架
-
-![[SA-FracNet_fig1_framework.jpg]]
-
-**说明**：SA-FracNet 整体架构，包含 (a) 像素级对比学习预训练模型（Unlabeled CT → 重叠采样/增强 → Momentum Encoder $F_m$ 与 Encoder $F$ → Projection → $f_2$、$f_1$ → Negative Sample Queue 与 $\mathcal{L}_{\text{PIX}}$，以及动量更新 Momentum Update）、(b) 下游骨折检测模型（Labeled CT → 采样 patch → ResNeXt Backbone（Initialized Weights 来自 $F(\cdot)$）→ Detection Network → 骨折检测结果 Fracture Detection Result）、(c) 骨折形状感知多任务分割网络（Fracture Detected CT → Sampling → Encoder-Decoder 多任务分割模型 → Semantic Segmentation Branch 用 $\mathcal{L}_{CE}+\mathcal{L}_{Dice}$、Boundary Segmentation Branch 用 $\mathcal{L}_{SDM}$）。
-
-### Figure 2: Diagram of the overlapped rib region sampling algorithm / 重叠肋骨区域采样示意图
-
-![[SA-FracNet_fig2_overlap_sampling.png]]
-
-**说明**：无标注 CT 中红色框 $\chi^+$ 与蓝色框 $\chi^-$ 为两个重叠采样块；经 Encoder 后得到特征图，重叠区域 $S$（黄色框内）中空间相近的像素构成 Positive Pair（绿箭头），其它构成 Negative Pair（红箭头）。该采样使同一位置的像素在不同视图中形成正样本对，支撑像素级对比学习。
-
-### Table I: Comparison of our proposed method with known detection methods on the public test set (80 samples)
-
-| Model | Detection @0.5 FP | @1 FP | @2 FP | @4 FP | @8 FP | FROC | Recall (%) | Avg FP |
-|-------|------------------:|------:|------:|------:|------:|-----:|-----------:|-------:|
-| Zhou et al. [9] | 67.32 | 74.89 | 81.54 | 84.20 | 84.85 | 78.56 | 84.85 | 6.73 |
-| Jin et al. [12] | 66.02 | 75.11 | 81.82 | 87.66 | 90.26 | 80.17 | 90.69 | 5.28 |
-| Mask R-CNN [49] | 68.18 | 77.27 | 80.52 | 83.77 | 84.63 | 78.87 | 84.63 | 6.58 |
-| FCOS [50] | 67.10 | 76.19 | 80.74 | 84.41 | 85.50 | 78.79 | 85.93 | 8.25 |
-| RetinaNet [47] | 67.96 | 76.62 | 80.95 | 85.28 | 86.36 | 79.43 | 86.80 | 9.85 |
-| 3D RetinaNet [47] | 69.05 | 77.92 | 82.24 | 86.58 | 88.96 | 80.95 | 89.61 | 8.43 |
-| **SA-FracNet** | **71.21** | **79.65** | **84.42** | **89.83** | **92.42** | **83.51** | **92.64** | **5.98** |
-
-**说明**：Detection (%) 各列为不同平均假阳性数（0.5/1/2/4/8）下的检测敏感度；FROC 为自由响应 ROC 指标；Recall (%) 为最大召回率；Avg FP 为平均每例假阳性数。原文注："The best values of each category are marked in bold."。⚠️ 原表将 Avg FP 的 **5.98** 加粗，但 Jin et al. [12] 的 **5.28** 更低，加粗有误。
-
-### Table II: Comparison of our proposed method with known detection methods on the private test set (40 samples)
-
-| Model | Detection @0.5 FP | @1 FP | @2 FP | @4 FP | @8 FP | FROC | Recall (%) | Avg FP |
-|-------|------------------:|------:|------:|------:|------:|-----:|-----------:|-------:|
-| Zhou et al. [9] | 55.76 | 62.21 | 69.12 | 76.96 | 79.26 | 68.66 | 79.26 | 7.65 |
-| Jin et al. [12] | 58.06 | 63.59 | 70.96 | 76.50 | 78.34 | 69.49 | 78.34 | 8.83 |
-| Mask R-CNN [49] | 56.68 | 66.36 | 72.35 | 78.80 | 81.11 | 71.06 | 81.56 | 7.18 |
-| FCOS [50] | 58.99 | 67.74 | 74.19 | 79.72 | 81.57 | 72.44 | 82.03 | 8.55 |
-| RetinaNet [47] | 59.91 | 68.20 | 74.65 | 80.65 | 82.49 | 73.18 | 82.95 | 9.25 |
-| 3D RetinaNet [47] | 61.29 | 70.05 | 76.50 | 82.48 | 83.87 | 74.83 | 84.79 | 7.98 |
-| **SA-FracNet** | **67.59** | **78.80** | **83.41** | **88.94** | **90.32** | **81.81** | **91.24** | **6.53** |
-
-**说明**：私有测试集 40 例（来源与采集细节主文未交代）。SA-FracNet 全部指标最优；其余方法 Recall 相对公开集下降约 6%–13%，SA-FracNet 仅从 92.64 降到 91.24。
-
-### Table III: Comparison of our proposed method with known segmentation methods
-
-| Model | Public Dice (%) | Public 95HD | Private Dice (%) | Private 95HD |
-|-------|----------------:|------------:|-----------------:|-------------:|
-| Jin et al. [12] | 71.51 | 13.16 | 62.39 | 15.33 |
-| Mask R-CNN [49] | 65.36 | 17.98 | 60.72 | 18.83 |
-| 3D AttUnet [11] | 70.27 | 13.84 | 71.93 | 14.26 |
-| 3D Unet [11] | 71.13 | 12.52 | 73.86 | 12.07 |
-| 3D DUnet [51] | 74.08 | 8.33 | 75.21 | 7.96 |
-| **SA-FracNet** | **75.46** | **7.16** | **77.14** | **6.88** |
-
-**说明**：表中每行方法依次列出公开测试集（80 例）与私有测试集（40 例）结果（原文：Separate results obtained on the public test set (80 samples) and private test set (40 samples) are reported in each method's top and bottom rows respectively）；所有分割模型都基于 SA-FracNet 的检测结果、同超参配置训练。SA-FracNet 在两集合的 Dice 与 95HD 均为最优；相对 3D DUnet 的领先为公开 +1.38 Dice pp / −1.17 95HD、私有 +1.93 Dice pp / −1.08 95HD。
 
 ---
 
@@ -395,18 +346,61 @@ For each CT image X_u^i in D_u, iter k times, iter ← 0
 
 ### 主要结果
 
-**检测（§IV-A）**：
+#### 检测结果（§IV-A）
+
 - 公开 80 例（Table I）：SA-FracNet 在 5 个 FP 阈值、FROC（83.51）、Recall（92.64）上最优；Avg FP 5.98，低于 3D RetinaNet 的 8.43，但高于 Jin et al. [12] 的 5.28。
 - 私有 40 例（Table II）：FROC 81.81、Recall 91.24、Avg FP 6.53，全部指标最优。
 - 3D RetinaNet 所有检测指标均高于 2D RetinaNet（Table I/II），支持 3D 空间建模的必要性。
 - 作者称相对基线 3D RetinaNet，SA-FracNet 在公开/私有集的检测召回提升 "3.4% / 7.6%"（按原文口径为相对值；绝对值为 92.64 − 89.61 = 3.03 pp、91.24 − 84.79 = 6.45 pp）。
 - 私有集上其它方法 Recall 相对下降 6%–13%，其中 Jin et al. [12] 下降 13.62%；SA-FracNet 仅从 92.64 降到 91.24，作者归因于大规模自监督预训练提升鲁棒性（§IV-A）。
 
-**分割（§IV-B）**：
+##### Table I: Comparison of our proposed method with known detection methods on the public test set (80 samples)
+
+| Model | Detection @0.5 FP | @1 FP | @2 FP | @4 FP | @8 FP | FROC | Recall (%) | Avg FP |
+|-------|------------------:|------:|------:|------:|------:|-----:|-----------:|-------:|
+| Zhou et al. [9] | 67.32 | 74.89 | 81.54 | 84.20 | 84.85 | 78.56 | 84.85 | 6.73 |
+| Jin et al. [12] | 66.02 | 75.11 | 81.82 | 87.66 | 90.26 | 80.17 | 90.69 | 5.28 |
+| Mask R-CNN [49] | 68.18 | 77.27 | 80.52 | 83.77 | 84.63 | 78.87 | 84.63 | 6.58 |
+| FCOS [50] | 67.10 | 76.19 | 80.74 | 84.41 | 85.50 | 78.79 | 85.93 | 8.25 |
+| RetinaNet [47] | 67.96 | 76.62 | 80.95 | 85.28 | 86.36 | 79.43 | 86.80 | 9.85 |
+| 3D RetinaNet [47] | 69.05 | 77.92 | 82.24 | 86.58 | 88.96 | 80.95 | 89.61 | 8.43 |
+| **SA-FracNet** | **71.21** | **79.65** | **84.42** | **89.83** | **92.42** | **83.51** | **92.64** | **5.98** |
+
+**说明**：Detection (%) 各列为不同平均假阳性数（0.5/1/2/4/8）下的检测敏感度；FROC 为自由响应 ROC 指标；Recall (%) 为最大召回率；Avg FP 为平均每例假阳性数。原文注："The best values of each category are marked in bold."。⚠️ 原表将 Avg FP 的 **5.98** 加粗，但 Jin et al. [12] 的 **5.28** 更低，加粗有误。
+
+##### Table II: Comparison of our proposed method with known detection methods on the private test set (40 samples)
+
+| Model | Detection @0.5 FP | @1 FP | @2 FP | @4 FP | @8 FP | FROC | Recall (%) | Avg FP |
+|-------|------------------:|------:|------:|------:|------:|-----:|-----------:|-------:|
+| Zhou et al. [9] | 55.76 | 62.21 | 69.12 | 76.96 | 79.26 | 68.66 | 79.26 | 7.65 |
+| Jin et al. [12] | 58.06 | 63.59 | 70.96 | 76.50 | 78.34 | 69.49 | 78.34 | 8.83 |
+| Mask R-CNN [49] | 56.68 | 66.36 | 72.35 | 78.80 | 81.11 | 71.06 | 81.56 | 7.18 |
+| FCOS [50] | 58.99 | 67.74 | 74.19 | 79.72 | 81.57 | 72.44 | 82.03 | 8.55 |
+| RetinaNet [47] | 59.91 | 68.20 | 74.65 | 80.65 | 82.49 | 73.18 | 82.95 | 9.25 |
+| 3D RetinaNet [47] | 61.29 | 70.05 | 76.50 | 82.48 | 83.87 | 74.83 | 84.79 | 7.98 |
+| **SA-FracNet** | **67.59** | **78.80** | **83.41** | **88.94** | **90.32** | **81.81** | **91.24** | **6.53** |
+
+**说明**：私有测试集 40 例（来源与采集细节主文未交代）。SA-FracNet 全部指标最优；其余方法 Recall 相对公开集下降约 6%–13%，SA-FracNet 仅从 92.64 降到 91.24。
+
+#### 分割结果（§IV-B）
+
 - Table III：SA-FracNet 两个数据集 Dice 最高、95HD 最小。
 - 相对次优 3D DUnet：公开 +1.38 Dice pp / −1.17 95HD，私有 +1.93 Dice pp / −1.08 95HD（作者表述为 "2.6% higher Dice metric and reduces the 95% Hausdorff distance by 13.7%"，均为相对值）。
 - 3D AttUnet 相对 3D Unet 无提升（公开 70.27 vs 71.13；私有 71.93 vs 73.86），作者归因于注意力过度关注病灶区域、忽略周围肋骨区域（作者解释，主文未给证据）。
 - 作者称 Jin et al. [12] 与 Mask R-CNN 在两个测试集上的分割指标差异较大，提示泛化问题主要体现在检测任务，分割相对鲁棒（作者推断）。
+
+##### Table III: Comparison of our proposed method with known segmentation methods
+
+| Model | Public Dice (%) | Public 95HD | Private Dice (%) | Private 95HD |
+|-------|----------------:|------------:|-----------------:|-------------:|
+| Jin et al. [12] | 71.51 | 13.16 | 62.39 | 15.33 |
+| Mask R-CNN [49] | 65.36 | 17.98 | 60.72 | 18.83 |
+| 3D AttUnet [11] | 70.27 | 13.84 | 71.93 | 14.26 |
+| 3D Unet [11] | 71.13 | 12.52 | 73.86 | 12.07 |
+| 3D DUnet [51] | 74.08 | 8.33 | 75.21 | 7.96 |
+| **SA-FracNet** | **75.46** | **7.16** | **77.14** | **6.88** |
+
+**说明**：表中每行方法依次列出公开测试集（80 例）与私有测试集（40 例）结果（原文：Separate results obtained on the public test set (80 samples) and private test set (40 samples) are reported in each method's top and bottom rows respectively）；所有分割模型都基于 SA-FracNet 的检测结果、同超参配置训练。SA-FracNet 在两集合的 Dice 与 95HD 均为最优；相对 3D DUnet 的领先为公开 +1.38 Dice pp / −1.17 95HD、私有 +1.93 Dice pp / −1.08 95HD。
 
 ### 可视化结果
 
