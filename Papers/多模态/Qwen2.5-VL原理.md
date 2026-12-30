@@ -1,3 +1,14 @@
+---
+Date: 2026-12-30
+tags:
+  - 多模态大模型
+  - 源码解读
+来源: 源码解读
+年份: "2025"
+机构: 阿里巴巴
+Code: https://github.com/QwenLM/Qwen2.5-VL
+---
+
 ![[image 35.webp|image 35.png]]
 
 Qwen2.5-VL架构图
