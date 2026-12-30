@@ -30,16 +30,16 @@ const CATEGORY_KEYWORDS: Record<string, string> = {
 
 const FEATURED: { slug: FullSlug; takeaway: string }[] = [
   {
-    slug: "Papers/图像分割/SA-FracNet" as FullSlug,
-    takeaway: "多任务肋骨骨折检测与分割：像素级对比预训练 + 形状感知先验，重点在重叠采样与镜像负样本。",
+    slug: "Papers/多模态/Qwen2.5-VL原理" as FullSlug,
+    takeaway: "源码级拆解数据处理、动态分辨率视觉编码器与 LM Decoder，重点看 MRoPE、窗口注意力与 patch 合并。",
   },
   {
-    slug: "Papers/无监督/Token-Contrast-for-Weakly-Supervised-Semantic-Segmentation" as FullSlug,
-    takeaway: "用 Patch / Class Token 对比抑制 ViT 过平滑，提升弱监督语义分割的 CAM 伪标签质量。",
+    slug: "Papers/多模态/Qwen3-VL原理" as FullSlug,
+    takeaway: "对照 Qwen2.5-VL 拆解 Interleaved MRoPE、DeepStack、显式视频时间戳与 SigLIP-2 视觉编码器。",
   },
   {
-    slug: "Papers/多模态/EchoVLM--Dynamic-Mixture-of-Experts-Vision-Language-Model-for-Universal-Ultrasound-Intelligence" as FullSlug,
-    takeaway: "面向通用超声智能的动态混合专家视觉-语言模型，覆盖多器官、多任务的临床适配。",
+    slug: "Papers/无监督/Leveraging-large-language-and-vision-modelsfor-knowledge-extraction-from-large-scaleimage–text-colonoscopy-records" as FullSlug,
+    takeaway: "EndoKED：用 LLM 从报告抽取弱标签、SAM 蒸馏像素级分割，基于约百万张图文结肠镜记录预训练。",
   },
 ]
 
