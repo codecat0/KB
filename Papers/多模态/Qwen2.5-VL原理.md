@@ -31,22 +31,20 @@ Qwen2.5-VL 数据处理流程：文本占位符展开与图像/视频 patch 张�
 
 ```json
 {
-	"messages": 
-		[
-			{
-				"role": "assistant", 
-				"content": "<image><image>甲状腺左叶中部背侧见低回声，大小约1.3×1.0×0.9cm，形态不规则，边界不清，内见点状强回声，CDFI：未见明确血流信号。"
-			}
-		], 
-	"images": 
-		[
-			"./data_filtered/1.2.840.113663.1500.1.341662655.3.5.20250113.85943.515.jpg", 
-			"./data_filtered/1.2.840.113663.1500.1.341662655.3.1.20230410.92234.187.jpg",
-		]
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "<image><image>甲状腺左叶中部背侧见低回声，大小约1.3×1.0×0.9cm，形态不规则，边界不清，内见点状强回声，CDFI：未见明确血流信号。"
+    }
+  ],
+  "images": [
+    "./data_filtered/1.2.840.113663.1500.1.341662655.3.5.20250113.85943.515.jpg",
+    "./data_filtered/1.2.840.113663.1500.1.341662655.3.1.20230410.92234.187.jpg"
+  ]
 }
 ```
 
-**Qwen2.5-VL**中`swift/llm/template/template/qwen.py`用于将**文本和图像/视频输入联合编码**（tokenize + 媒体预处理）的 `_encode` 方法实现。其主要目标是：
+**Qwen2.5-VL** 中 `swift/llm/template/template/qwen.py` 用于将**文本和图像/视频输入联合编码**（tokenize + 媒体预处理）的 `_encode` 方法实现。其主要目标是：
 
 - 将文本中的 `<image>` 或 `<video>` 占位符替换为适当数量的媒体 token；
 
@@ -56,7 +54,7 @@ Qwen2.5-VL 数据处理流程：文本占位符展开与图像/视频 patch 张�
 
 ```python
 def _encode(self, inputs: StdTemplateInputs) -> Dict[str, Any]:
-		# step1：将文本和<image>进行tokenizer	
+    # step 1：将文本和 <image> 占位符进行 tokenizer
     encoded = super()._encode(inputs)
     processor = self.processor
     input_ids = encoded['input_ids']
@@ -67,7 +65,7 @@ def _encode(self, inputs: StdTemplateInputs) -> Dict[str, Any]:
         if mm_data:
             if media_type == 'images':
                 media_token = self.image_token_id
-                # step2: 对图像进行处理
+                # step 2: 对图像进行处理
                 media_inputs = processor.image_processor(images=mm_data, return_tensors='pt', do_resize=False)
                 media_grid_thw = media_inputs['image_grid_thw']
             else:
@@ -89,13 +87,14 @@ def _encode(self, inputs: StdTemplateInputs) -> Dict[str, Any]:
             merge_length = processor.image_processor.merge_size**2
 
             def _get_new_tokens(i):
-			          # Qwen2.5-VL将2*2个patch合并为一个token
-                token_len = (media_grid_thw[i].prod() // merge_length)
+                # Qwen2.5-VL 将 2×2 个 patch 合并为一个 token
+                token_len = media_grid_thw[i].prod() // merge_length
                 return [media_token] * token_len
-						
-						# step3: 将图像token进行替换
-            input_ids, labels, loss_scale = self._extend_tokens(input_ids, labels, loss_scale, idx_list,
-                                                                _get_new_tokens)
+
+            # step 3：将图像/视频 token 进行替换
+            input_ids, labels, loss_scale = self._extend_tokens(
+                input_ids, labels, loss_scale, idx_list, _get_new_tokens
+            )
             encoded.update(media_inputs)
 
     encoded['input_ids'] = input_ids
@@ -104,7 +103,7 @@ def _encode(self, inputs: StdTemplateInputs) -> Dict[str, Any]:
     return encoded
 ```
 
-## **Step 1：调用父类编码文本**
+## Step 1：调用父类编码文本
 
 ```python
 encoded = super()._encode(inputs)
@@ -128,9 +127,10 @@ encoded = super()._encode(inputs)
 
 - `labels` ：标签，其中**-100表示不计算损失**。
 
-## **Step 2：处理多模态数据（图像或视频）**
+## Step 2：处理多模态数据（图像或视频）
 
-循环处理 `images` 和 `videos`：  
+循环处理 `images` 和 `videos`：
+
 **图像处理分支（media_type == 'images'）**
 
 ```python
@@ -180,7 +180,7 @@ def _preprocess(
                 interpolation=interpolation,
             )
         resized_images_grouped[shape] = stacked_images
-    
+
     # resized_images: list [3, 616, 840] * 6
     resized_images = reorder_images(resized_images_grouped, grouped_images_index)
 
@@ -199,13 +199,13 @@ def _preprocess(
             # add a temporal dimension if we have images
             patches = patches.unsqueeze(1)
         if patches.shape[1] % temporal_patch_size != 0:
-		        # 对于图像，重复temporal_patch_size(2)次
+            # 对于图像，重复 temporal_patch_size(2) 次
             repeats = patches[:, -1:].repeat(1, temporal_patch_size - 1, 1, 1, 1)
             patches = torch.cat([patches, repeats], dim=1)
         batch_size, grid_t, channel = patches.shape[:3]
         grid_t = grid_t // temporal_patch_size
         grid_h, grid_w = resized_height // patch_size, resized_width // patch_size
-				# 将merge_size(2)*merge_size(2)个patch作为一个整体
+        # 将 merge_size × merge_size 个 patch 作为一个整体
         patches = patches.view(
             batch_size,
             grid_t,
@@ -242,23 +242,21 @@ def _preprocess(
 ```
 
 1. **按图像尺寸分组（用于批处理加速）**
-    
+
     ```python
     grouped_images, grouped_images_index = group_images_by_shape(images, disable_grouping=disable_grouping)
     ```
-    
+
     - **目的**：相同尺寸的图像可以堆叠成一个 batch（`[N, C, H, W]`），避免逐张处理，提高 GPU 利用率。
-    
+
     - **输出**：
-        
+
         - `grouped_images`: dict，key 为 `(H, W)`，value 是 `torch.Tensor`（stacked images），shape为`[N, C, H, W]`
-        
+
         - `grouped_images_index`: 记录原始图像顺序，用于后续还原。具体为`(shape, index)`
-        
-    
 
 1. **可选 Resize：智能缩放（smart resize）**
-    
+
     ```python
     if do_resize:
         resized_height, resized_width = smart_resize(
@@ -269,77 +267,70 @@ def _preprocess(
         )
         stacked_images = self.resize(...)
     ```
-    
+
     - `smart_resize` 保证：
-        
+
         - 缩放后的 `H` 和 `W` 都是 `patch_size * merge_size` 的整数倍（例如 14×2=28）；
-        
+
         - 总像素数在 `[min_pixels, max_pixels]` 范围内（避免过大/过小）；
-        
+
         - 保持原始宽高比（通常通过 padding 或缩放+裁剪实现）。
-        
-    
+
     - 这是为了后续能 **整除地划分为 patch 和合并单元**
-    
 
 1. **还原图像顺序**
-    
+
     ```python
     resized_images = reorder_images(resized_images_grouped, grouped_images_index)
     ```
-    
+
     - 将分组处理后的图像按原始输入顺序排列，确保 `resized_images[i]` 对应 `images[i]`。
-    
 
 1. **再次分组（因 resize 后尺寸可能变化）**
-    
+
     ```python
     grouped_images, grouped_images_index = group_images_by_shape(resized_images, ...)
     ```
-    
 
 1. **核心：Patch 提取与 Token Merging**
-    
+
     对每一组同尺寸图像 `stacked_images`（shape: `[B, C, H, W]`）：
-    
+
     1. **增加时序维度（为兼容视频）**
-        
+
         ```python
         if patches.ndim == 4:
             patches = patches.unsqueeze(1)  # [B, 1, C, H, W]
         ```
-        
+
         图像视为 **单帧视频**（T=1）
-        
-    
-    1. **补齐时序维度（满足** `**temporal_patch_size**` **整除）**
-        
+
+    1. **补齐时序维度（满足 `temporal_patch_size` 整除）**
+
         ```python
         if patches.shape[1] % temporal_patch_size != 0:
             repeats = patches[:, -1:].repeat(1, temporal_patch_size - 1, ...)
             patches = torch.cat([patches, repeats], dim=1)
         ```
-        
+
         - 对图像（T=1），若 `temporal_patch_size=2`，则复制最后一帧，变成 T=2；
-        
+
         - 为了后续能按 `temporal_patch_size` 切分时序 patch。
-        
-    
+
     1. **计算网格维度**
-        
+
         ```python
         grid_t = T // temporal_patch_size
         grid_h = H // patch_size
         grid_w = W // patch_size
         ```
-        
+
         - 例如：H=616, patch_size=14 → grid_h = 44；
-        
+
         - merge_size=2 → 合并后 token 网格为 `grid_h // 2 = 22`。
-        
-    
+
     1. **关键：View + Permute 实现 Token Merging**
-        
+
         ```python
         patches = patches.view(
             batch_size,
@@ -361,37 +352,33 @@ def _preprocess(
             channel * temporal_patch_size * patch_size * patch_size,
         )
         ```
-        
+
         ![[qwen-vl_read_image.webp]]
-        
-    
+
     1. **存储结果**
-        
+
         ```python
         processed_images_grouped[shape] = flatten_patches  # [B, num_tokens, embed_dim]
         processed_grids[shape] = [[grid_t, grid_h, grid_w]] * batch_size
         ```
-        
-    
 
 1. **还原顺序并拼接所有图像**
-    
+
     ```python
     processed_images = reorder_images(...)
     processed_grids = reorder_images(...)
     pixel_values = torch.cat(processed_images, dim=0)        # [total_num_images * num_tokens, embed_dim]
     image_grid_thw = torch.tensor(processed_grids)          # [total_num_images, 3]
     ```
-    
 
-1. **返回** `**BatchFeature**`
-    
+1. **返回 `BatchFeature`**
+
     ```python
     return BatchFeature(data={"pixel_values": ..., "image_grid_thw": ...})
     ```
-    
+
     **具体返回结果如下：**
-    
+
     ```python
     {'pixel_values': tensor([[-0.9164, -0.7996, -0.9748,  ..., -0.6555, -0.6555, -0.6555],
             [-0.9456, -0.9456, -0.9456,  ..., -0.0724,  0.0982,  0.2546],
@@ -402,13 +389,12 @@ def _preprocess(
             [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802]]), 'image_grid_thw': tensor([[ 1, 44, 60],
             [ 1, 44, 60]])}
     ```
-    
-    - `pixel_values` ： **扁平化视觉 token（patches）**，shape为`[num_images*grid_w*grid_h, channel * temporal_patch_size * patch_size * patch_size]`
-    
-    - `image_grid_thw` ：每个图像在 token 空间中的 **时空网格结构**
-    
 
-## **Step 3：扩展媒体 token**
+    - `pixel_values`：**扁平化视觉 token（patches）**，shape 为 `[num_images * grid_h * grid_w, channel * temporal_patch_size * patch_size * patch_size]`
+
+    - `image_grid_thw` ：每个图像在 token 空间中的 **时空网格结构**
+
+## Step 3：扩展媒体 token
 
 **找到所有媒体占位符的位置**
 
@@ -428,7 +414,7 @@ merge_length = processor.image_processor.merge_size**2
 
 - 例如，原始图像被划分为 44×60 = 2640个 patch，而 `merge_size=2`，则 `merge_length=4`，最终 token 数 = 2640 / 4 = 660。
 
-**定义** `**_get_new_tokens**` **函数**
+**定义 `_get_new_tokens` 函数**
 
 ```python
 def _get_new_tokens(i):
@@ -442,7 +428,7 @@ def _get_new_tokens(i):
 
 - 虽然 token ID 相同，但模型会通过位置编码和视觉特征区分它们。
 
-**调用** `**_extend_tokens**` **执行替换**
+**调用 `_extend_tokens` 执行替换**
 
 ```python
 input_ids, labels, loss_scale = self._extend_tokens(
@@ -456,7 +442,7 @@ input_ids, labels, loss_scale = self._extend_tokens(
 
 - 保持三者长度一致，供后续训练使用。
 
-## Step4：**合并结果**
+## Step 4：合并结果
 
 ```python
 encoded.update(media_inputs)
@@ -467,46 +453,46 @@ encoded['loss_scale'] = loss_scale
 
 **具体如下所示：**
 
-````python
+```python
 {
-	'input_ids': tensor([[151652, 151655, 151655,  ..., 104757,   1773, 151645]],
-       device='cuda:0'), 
-  'labels': tensor([[  -100,   -100,   -100,  ..., 104757,   1773, 151645]],
-       device='cuda:0'), 
-   'attention_mask': tensor([[1, 1, 1,  ..., 1, 1, 1]], device='cuda:0'), 
-   'pixel_values': tensor([[-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
-        [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
-        [-1.7923, -1.7923, -1.7923,  ..., -1.4518, -1.4660, -1.4660],
-        ...,
-        [ 1.7114,  1.7260,  1.4048,  ..., -1.4802, -1.1532, -0.3711],
-        [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
-        [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802]],
-       device='cuda:0'), 
+    'input_ids': tensor([[151652, 151655, 151655,  ..., 104757,   1773, 151645]],
+    device='cuda:0'),
+    'labels': tensor([[  -100,   -100,   -100,  ..., 104757,   1773, 151645]],
+    device='cuda:0'),
+    'attention_mask': tensor([[1, 1, 1,  ..., 1, 1, 1]], device='cuda:0'),
+    'pixel_values': tensor([[-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
+    [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
+    [-1.7923, -1.7923, -1.7923,  ..., -1.4518, -1.4660, -1.4660],
+    ...,
+    [ 1.7114,  1.7260,  1.4048,  ..., -1.4802, -1.1532, -0.3711],
+    [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802],
+    [-1.7923, -1.7923, -1.7923,  ..., -1.4802, -1.4802, -1.4802]],
+    device='cuda:0'),
     'image_grid_thw': tensor([[ 1, 44, 60],
-        [ 1, 44, 60]], device='cuda:0'), 
-     'position_ids': tensor([[[  0,   1,   1,  ..., 116, 117, 118]],
+    [ 1, 44, 60]], device='cuda:0'),
+    'position_ids': tensor([[[  0,   1,   1,  ..., 116, 117, 118]],
 
-        [[  0,   1,   1,  ..., 116, 117, 118]],
+    [[  0,   1,   1,  ..., 116, 117, 118]],
 
-        [[  0,   1,   2,  ..., 116, 117, 118]]], device='cuda:0'), 
-     'text_position_ids': tensor([[   0,    1,    2,  ..., 1376, 1377, 1378]], device='cuda:0'), 
-      'cu_seq_lens_q': tensor([   0, 1379], device='cuda:0', dtype=torch.int32), 
-      'cu_seq_lens_k': tensor([   0, 1379], device='cuda:0', dtype=torch.int32), 
-      'max_length_q': tensor(1379, device='cuda:0', dtype=torch.int32), 
-      'max_length_k': tensor(1379, device='cuda:0', dtype=torch.int32), 
-      'compute_loss_func': None
- }   
- 
+    [[  0,   1,   2,  ..., 116, 117, 118]]], device='cuda:0'),
+    'text_position_ids': tensor([[   0,    1,    2,  ..., 1376, 1377, 1378]], device='cuda:0'),
+    'cu_seq_lens_q': tensor([   0, 1379], device='cuda:0', dtype=torch.int32),
+    'cu_seq_lens_k': tensor([   0, 1379], device='cuda:0', dtype=torch.int32),
+    'max_length_q': tensor(1379, device='cuda:0', dtype=torch.int32),
+    'max_length_k': tensor(1379, device='cuda:0', dtype=torch.int32),
+    'compute_loss_func': None
+}
 ```
+
+```text
 input_ids：torch.Size([1, 1379])
 labels：torch.Size([1, 1379])
 attention_mask：torch.Size([1, 1379])
 pixel_values：torch.Size([5280, 1176])
 image_grid_thw：torch.Size([2, 3])
 position_ids：torch.Size([3, 1, 1379])
-text_position_ids：torch.Size([1, 1379]) 
+text_position_ids：torch.Size([1, 1379])
 ```
-````
 
 # 模型架构图：
 
@@ -684,7 +670,7 @@ class Qwen2_5_VisionTransformerPretrainedModel(Qwen2_5_VLPreTrainedModel):
 
 Qwen2.5-VL Visual Encoder 前向流程：Patch Embed → 2D RoPE 与窗口重排 → 32 层 ViT Block（窗口注意力 + 4 层全局注意力）→ Merger 后还原顺序。
 
-## Step1：Patch Embedding
+## Step 1：Patch Embedding
 
 将输入的图像或视频帧（已预切成固定大小的时空 patch）线性投影为统一维度的 token。
 
@@ -715,41 +701,46 @@ class Qwen2_5_VisionPatchEmbed(nn.Module):
         return hidden_states
 ```
 
-- **input shape：**`[num_images*grid_w*grid_h, channel * temporal_patch_size * patch_size * patch_size]`
+- **input shape**：`[num_images * grid_h * grid_w, channel * temporal_patch_size * patch_size * patch_size]`
 
-- **output shape：**`[num_images*grid_h*grid_w, embed_dim]`
+- **output shape**：`[num_images * grid_h * grid_w, embed_dim]`
 
-## Step2: **旋转位置编码（RoPE, Rotary Position Embedding）**
+## Step 2：旋转位置编码（RoPE, Rotary Position Embedding）
 
 **Qwen2.5-VL 模型中的旋转位置编码（RoPE, Rotary Position Embedding）**，用于为视觉 token 提供空间位置信息。它包含两个部分：
 
-1. `**Qwen2_5_VisionRotaryEmbedding**`：生成基础的 RoPE 频率表（`freqs`）。
+1. `Qwen2_5_VisionRotaryEmbedding`：生成基础的 RoPE 频率表（`freqs`）。
 
-1. `**rot_pos_emb**` **方法**（属于某个视觉编码器类）：根据图像/视频的网格布局（`grid_thw`）和空间合并策略（`spatial_merge_size`），为每个视觉 patch 构建对应的 RoPE，并从预计算的 RoPE 表中索引出实际位置编码。
+2. `rot_pos_emb` **方法**（属于某个视觉编码器类）：根据图像/视频的网格布局（`grid_thw`）和空间合并策略（`spatial_merge_size`），为每个视觉 patch 构建对应的 RoPE，并从预计算的 RoPE 表中索引出实际位置编码。
 
-### `**Qwen2_5_VisionRotaryEmbedding**` **类：**
+### Qwen2_5_VisionRotaryEmbedding 类
 
 ![[image 4 27.webp|image 4 27.png]]
 
 **RoPE 的数学构造（关键公式）**
 
-对维度为$d$的向量（通常 $d$为偶数），将其分成 $d/2$ 个二维子空间。对于位置 $m$，在第$i$个子空间（对应维度 $2i$和 $2i+1$）上，定义旋转角度：
+对维度为 $d$ 的向量（通常 $d$ 为偶数），将其分成 $d/2$ 个二维子空间。对于位置 $m$，在第 $i$ 个子空间（对应维度 $2i$ 和 $2i+1$）上，定义旋转角度：
 
-$$θ_i=m⋅\frac {1} {θ^{2i/d}}, 其中 θ=10000$$
+$$
+\theta_i = m \cdot \frac{1}{\theta^{2i/d}}, \quad \theta = 10000
+$$
 
-则 RoPE 将向量 $(x_{2i},x_{2i+1})$变换为：
+则 RoPE 将向量 $(x_{2i}, x_{2i+1})$ 变换为：
 
-$$(\begin{matrix}  
-cos \theta_i&-sin\theta_i\\  
-sin\theta_i&cos \theta_i  
-\end{matrix})(\begin{matrix}  
-x_{2i}\\  
-x_{2i+1}  
-\end{matrix})$$
+$$
+\begin{pmatrix}
+\cos\theta_i & -\sin\theta_i \\
+\sin\theta_i & \cos\theta_i
+\end{pmatrix}
+\begin{pmatrix}
+x_{2i} \\
+x_{2i+1}
+\end{pmatrix}
+$$
 
 为了高效计算，通常预计算：
 
-- freqs=$[m⋅θ_0,m⋅θ_1,…,m⋅θ_{d/2−1}]$
+- $\text{freqs} = [m \cdot \theta_0, m \cdot \theta_1, \ldots, m \cdot \theta_{d/2-1}]$
 
 - 然后在运行时用 `torch.cos(freqs)` 和 `torch.sin(freqs)` 构造旋转。
 
@@ -774,7 +765,7 @@ class Qwen2_5_VisionRotaryEmbedding(nn.Module):
 
 - `theta=10000.0`：RoPE 的基频缩放因子（与原始 Transformer 一致）。
 
-### `**rot_pos_emb(self, grid_thw)**` **方法：**
+### rot_pos_emb(self, grid_thw) 方法
 
 ```python
 def rot_pos_emb(self, grid_thw):
@@ -804,23 +795,23 @@ def rot_pos_emb(self, grid_thw):
 
         # 3. 合并 h/w，重复 t 次（处理时间维度）
         pos_ids.append(torch.stack([hpos_ids, wpos_ids], dim=-1).repeat(t, 1))
-    
+
     pos_ids = torch.cat(pos_ids, dim=0)
-    
+
     # 4. 预计算最大 RoPE 表
     max_grid_size = grid_thw[:, 1:].max()
     rotary_pos_emb_full = self.rotary_pos_emb(max_grid_size)
-    
+
     # 5. 根据 pos_ids 索引 RoPE
     rotary_pos_emb = rotary_pos_emb_full[pos_ids].flatten(1)
     return rotary_pos_emb
 ```
 
-**输入：**`grid_thw`
+**输入**：`grid_thw`
 
 - 形状为 `(B, 3)` 或 `(num_images, 3)`，每一行 `[t, h, w]` 表示一个图像/视频片段被划分成 `h × w` 个空间 patch，共 `t` 帧（时间维度）。
 
-**关键参数：**`self.spatial_merge_size`
+**关键参数**：`self.spatial_merge_size`
 
 - 用于 **空间合并（spatial merging）**，例如 `spatial_merge_size=2` 表示每 `2×2` 个原始 patch 被合并为一个 token。
 
@@ -828,58 +819,52 @@ def rot_pos_emb(self, grid_thw):
 
 **步骤详解：**
 
-- **1. 构建高度位置 ID（**`hpos_ids**`）
-    
+- **1. 构建高度位置 ID（`hpos_ids`）**
+
     - `torch.arange(h).unsqueeze(1).expand(-1, w)`：生成 `h × w` 的网格，每行是 `[0, 0, ..., 0], [1, 1, ..., 1], ...`
-    
+
     - `reshape(h//M, M, w//M, M)`：将网格划分为 `(h//M × w//M)` 个 `M×M` 块（`M = spatial_merge_size`）
-    
+
     - `permute(0, 2, 1, 3)`：调整顺序为 `[block_row, block_col, in_block_h, in_block_w]`
-    
+
     - `flatten()`：展平后，顺序变为：先遍历每个 block，再遍历 block 内部的行和列，得到每个合并 token 的“代表高度位置”。
-    
 
-- **2. 宽度位置 ID（**`wpos_ids`**）同理**
-    
+- **2. 宽度位置 ID（`wpos_ids`）同理**
+
     - 生成 `h × w` 的列索引网格。
-    
-    - 同样 reshape + permute + flatten，得到每个合并 token 的“代表宽度位置”。
-    
 
-- **3. 合并** `h` **和** `w`**，并复制** `t` **次**
-    
+    - 同样 reshape + permute + flatten，得到每个合并 token 的“代表宽度位置”。
+
+- **3. 合并 `h` 和 `w`，并复制 `t` 次**
+
     - `torch.stack([hpos_ids, wpos_ids], dim=-1)`：每个 token 对应一个 `(h_id, w_id)` 坐标。
-    
+
     - `.repeat(t, 1)`：因为时间维度有 `t` 帧，每帧共享相同的空间位置
-    
 
 - **4. 预计算 RoPE 表**
-    
+
     - `max_grid_size = max(h, w)`：取所有图像中最大边长。
-    
+
     - `self.rotary_pos_emb(max_grid_size)`：调用 `Qwen2_5_VisionRotaryEmbedding` 的 `forward`，生成 `(max_grid_size, dim//2)` 的频率表。
-    
 
 - **5. 索引并展平**
-    
-    - `rotary_pos_emb_full[pos_ids]`：
-        
-        - `pos_ids` 形状为 `(N, 2)`，其中 `N = total tokens`
-        
-        - 索引后得到 `(N, 2, dim//2)`：每个 token 有两个 RoPE 向量（一个来自 h，一个来自 w）
-        
-    
-    - `.flatten(1)`：展平为 `(N, dim)`，拼接 `h` 和 `w` 的 RoPE，形成完整的 2D 位置编码。
-    
 
-## Step3: **构建窗口注意力（windowed attention）的索引**
+    - `rotary_pos_emb_full[pos_ids]`：
+
+        - `pos_ids` 形状为 `(N, 2)`，其中 `N = total tokens`
+
+        - 索引后得到 `(N, 2, dim//2)`：每个 token 有两个 RoPE 向量（一个来自 h，一个来自 w）
+
+    - `.flatten(1)`：展平为 `(N, dim)`，拼接 `h` 和 `w` 的 RoPE，形成完整的 2D 位置编码。
+
+## Step 3：构建窗口注意力（windowed attention）的索引
 
 **Qwen2.5-VL 视觉编码器中用于构建窗口注意力（windowed attention）的索引机制**，尤其用于支持 **可变分辨率图像** 和 **稀疏/分块注意力**（例如在 ViT-Merger 或 FlashAttention-2 的变体中）。其核心目标是：
 
 > 将不规则大小的视觉 token 网格（来自不同图像）按固定窗口大小分组，并生成：
-> 
+>
 > 1. `window_index`：全局 token 索引，表示每个窗口内包含哪些 token；
-> 
+>
 > 1. `cu_window_seqlens`：每个窗口的累计 token 长度（用于高效 attention 计算，如 FlashAttention 的 `cu_seqlens` 接口）。
 
 ```python
@@ -925,7 +910,7 @@ def get_window_index(self, grid_thw):
       return window_index, cu_window_seqlens
 ```
 
-**输入：**`grid_thw`
+**输入**：`grid_thw`
 
 - 形状为 `(B, 3)` 或 `(num_images, 3)`，每一行 `[t, h, w]` 表示一个图像/视频片段被划分成 `h × w` 个空间 patch，共 `t` 帧（时间维度）。
 
@@ -948,47 +933,43 @@ vit_merger_window_size = self.window_size // self.spatial_merge_size // self.pat
 **步骤详解：**
 
 - **1. 计算合并后的 token 网格尺寸**
-    
+
     ```python
     llm_grid_h, llm_grid_w = grid_h // self.spatial_merge_size, grid_w // self.spatial_merge_size
     ```
-    
+
     - 经过空间合并后，每张图像变为 `t × llm_grid_h × llm_grid_w` 个 **视觉 token**。
-    
 
 - **2. 为当前图像生成全局 token 索引（局部）**
-    
+
     ```python
     index = torch.arange(grid_t * llm_grid_h * llm_grid_w).reshape(grid_t, llm_grid_h, llm_grid_w)
     ```
-    
+
     - `index` 是一个 `(t, H, W)` 张量，每个位置的值是该 token 在 **当前图像内的局部索引**（从 0 开始）。
-    
 
 - **3. 计算 padding 以对齐窗口边界**
-    
+
     ```python
     pad_h = vit_merger_window_size - llm_grid_h % vit_merger_window_size
     pad_w = vit_merger_window_size - llm_grid_w % vit_merger_window_size
     ```
-    
-    - 目的：将 `H × W` token 网格 **补零到能被** `**vit_merger_window_size**` **整除**，以便划分为完整窗口。
-    
+
+    - 目的：将 `H × W` token 网格**补零到能被 `vit_merger_window_size` 整除**，以便划分为完整窗口。
+
     - 使用 `100` 作为 padding 值（后续用于 mask 掉无效 token）。
-    
 
 - **4. 计算窗口数量**
-    
+
     ```python
     num_windows_h = (llm_grid_h + pad_h) // vit_merger_window_size
     num_windows_w = (llm_grid_w + pad_w) // vit_merger_window_size
     ```
-    
+
     - 总窗口数 = `t × num_windows_h × num_windows_w`
-    
 
 - **5. 填充并重排为窗口格式**
-    
+
     ```python
     index_padded = F.pad(index, (0, pad_w, 0, pad_h), "constant", -100)
     index_padded = index_padded.reshape(
@@ -1005,54 +986,49 @@ vit_merger_window_size = self.window_size // self.spatial_merge_size // self.pat
         vit_merger_window_size,
     )
     ```
-    
+
     - `reshape + permute`：将 `(t, H, W)` 重排为 `(t, num_win_h, win_h, num_win_w, win_w)`，再合并窗口维度。
-    
+
     - 最终形状：`(t, num_windows, win_h, win_w)`
-    
 
 - **6. 计算每个窗口的实际 token 数量（非 padding）**
-    
+
     ```python
     seqlens = (index_padded != -100).sum([2, 3]).reshape(-1)
     ```
-    
+
     - `seqlens`：长度为 `t × num_windows`，每个元素是该窗口中 **有效 token 的数量**。
-    
 
 - **7. 提取有效 token 的全局索引**
-    
+
     ```python
     index_padded = index_padded.reshape(-1)
     index_new = index_padded[index_padded != -100]
     window_index.append(index_new + window_index_id)
     ```
-    
+
     - `window_index_id` 在每张图像后累加，确保索引不冲突。
-    
+
     - `+ window_index_id`：将其转换为 **全局 token 索引**（跨所有图像）。
-    
+
     - `index_new`：当前图像所有窗口中 **有效 token 的局部索引列表**。
-    
 
 - **8. 构建累计长度（cu_seqlens）**
-    
+
     ```python
     cu_seqlens_tmp = seqlens.cumsum(0) * self.spatial_merge_unit + cu_window_seqlens[-1]
     cu_window_seqlens.extend(cu_seqlens_tmp.tolist())
     ```
-    
 
 - **9. 更新全局索引偏移**
-    
+
     ```python
     window_index_id += (grid_t * llm_grid_h * llm_grid_w).item()
     ```
-    
-    - 为下一张图像的 token 索引做准备。
-    
 
-## Step4: VisionBlock
+    - 为下一张图像的 token 索引做准备。
+
+## Step 4：VisionBlock
 
 ```python
 class Qwen2_5_VLVisionBlock(GradientCheckpointingLayer):
@@ -1082,7 +1058,7 @@ class Qwen2_5_VLVisionBlock(GradientCheckpointingLayer):
         return hidden_states
 ```
 
-### **RMSNorm（Root Mean Square Layer Normalization）**
+### RMSNorm（Root Mean Square Layer Normalization）
 
 **RMSNorm（Root Mean Square Layer Normalization）**，用于替代标准 LayerNorm 的归一化方法。它在结构上比传统 LayerNorm 更简单、计算更高效，且在大语言模型中表现良好。
 
@@ -1108,23 +1084,23 @@ class Qwen2RMSNorm(nn.Module):
 
 RMSNorm 的核心思想是：**只对激活值进行缩放（scale），不进行平移（no bias/centering）**。
 
-对于一个向量 $x∈R^d$，RMSNorm 定义为：
+对于一个向量 $x \in \mathbb{R}^d$，RMSNorm 定义为：
 
-$$RMSNorm(x)=\frac {x} {RMS(x)}⊙γ$$
+$$
+\operatorname{RMSNorm}(x) = \frac{x}{\operatorname{RMS}(x)} \odot \gamma
+$$
 
 其中：
 
-- $RMS(x)=\sqrt {\frac {1} {d}∑_{i=1}^d x_i^2}$是 **均方根（Root Mean Square）**
+- $\operatorname{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2}$ 是 **均方根（Root Mean Square）**
 
-- $γ∈R^d$是可学习的缩放参数（即 `self.weight`）
+- $\gamma \in \mathbb{R}^d$ 是可学习的缩放参数（即 `self.weight`）
 
-- $⊙$表示逐元素相乘（Hadamard product）
+- $\odot$ 表示逐元素相乘（Hadamard product）
 
 > 注意：没有减去均值（no centering），这是与标准 LayerNorm 的主要区别。
 
-  
-
-### **自注意力机制（Vision Attention）**
+### 自注意力机制（Vision Attention）
 
 **Qwen2.5-VL 多模态大模型中视觉编码器的自注意力机制（Vision Attention）**，其设计专门用于高效处理**变长、高分辨率图像**（或视频帧）产生的视觉 token 序列。它支持多种注意力后端（如 Eager、FlashAttention-2），并集成了**旋转位置编码（RoPE）**。
 
@@ -1213,7 +1189,7 @@ class Qwen2_5_VLVisionAttention(nn.Module):
 ```
 
 - **步骤 1：QKV 投影 + 分头**
-    
+
     ```python
     query_states, key_states, value_states = (
         self.qkv(hidden_states)
@@ -1222,25 +1198,24 @@ class Qwen2_5_VLVisionAttention(nn.Module):
         .unbind(0)
     )
     ```
-    
+
     - `self.qkv(hidden_states)`: `(N, 3*D)`
-    
+
     - `reshape(N, 3, H, D/H)`: `(N, 3, num_heads, head_dim)`
-    
+
     - `permute(1, 0, 2, 3)`: `(3, N, H, head_dim)`
-    
+
     - `unbind(0)`: 拆分为三个 `(N, H, head_dim)` 张量
-    
 
 - **步骤 2：应用旋转位置编码（RoPE）**
-    
+
     ```python
     cos, sin = position_embeddings
     query_states, key_states = apply_rotary_pos_emb_vision(query_states, key_states, cos, sin)
     ```
-    
+
     **旋转位置编码（Rotary Position Embedding, RoPE）在视觉模型中的应用**，核心思想是通过 **向量旋转** 将位置信息注入到注意力机制的 `query` 和 `key` 向量中。
-    
+
     ```python
     def apply_rotary_pos_emb_vision(
         q: torch.Tensor, k: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor
@@ -1255,7 +1230,7 @@ class Qwen2_5_VLVisionAttention(nn.Module):
         k_embed = k_embed.to(orig_k_dtype)
         return q_embed, k_embed
     ```
-    
+
     ```python
     def rotate_half(x):
         """Rotates half the hidden dims of the input."""
@@ -1263,76 +1238,87 @@ class Qwen2_5_VLVisionAttention(nn.Module):
         x2 = x[..., x.shape[-1] // 2 :]
         return torch.cat((-x2, x1), dim=-1)
     ```
-    
+
     RoPE 的目标是：**让 attention 能感知 token 的相对位置**。
-    
-    对于两个位置 $m$和$n$，RoPE 保证：
-    
-    $$Attention(q_m,k_n)=f(q,k,m−n)$$
-    
-    即只依赖相对位置 $m−n$，这在视觉和语言任务中都非常重要。
-    
+
+    对于两个位置 $m$ 和 $n$，RoPE 保证：
+
+    $$
+    \operatorname{Attention}(q_m, k_n) = f(q, k, m - n)
+    $$
+
+    即只依赖相对位置 $m - n$，这在视觉和语言任务中都非常重要。
+
     **实现方式：复数旋转**
-    
-    - 将向量$x∈R^d$（_$d$_为偶数）视为$d/2$ 个复数：
-    
-    $$x_{complex}=(x_0+ix_{d/2},  x_1+ix_{d/2+1},  …,  x_{d/2−1}+ix_{d−1})$$
-    
-    - 对位置 _$m$_，旋转角度 _$θ_i=m⋅θ^{−2i/d}$_。
-    
-    - 旋转操作：_$x_{rot}=x⋅e^{iθ}=x⋅(cosθ+isinθ)$_
-    
+
+    - 将向量 $x \in \mathbb{R}^d$（$d$ 为偶数）视为 $d/2$ 个复数：
+
+    $$
+    x_{\text{complex}} = (x_0 + ix_{d/2},\ x_1 + ix_{d/2+1},\ \ldots,\ x_{d/2-1} + ix_{d-1})
+    $$
+
+    - 对位置 $m$，旋转角度 $\theta_i = m \cdot \theta^{-2i/d}$。
+
+    - 旋转操作：$x_{\text{rot}} = x \cdot e^{i\theta} = x \cdot (\cos\theta + i\sin\theta)$
+
     - 展开为实部和虚部：
-    
-    $$[\begin{matrix}  
-    x_{i}^{new}\\  
-    x_{i+d/2}^{new}  
-    \end{matrix}]=[\begin{matrix}  
-    cos \theta_i&-sin\theta_i\\  
-    sin\theta_i&cos \theta_i  
-    \end{matrix}][\begin{matrix}  
-    x_{i}\\  
-    x_{i+d/2}  
-    \end{matrix}]$$
-    
-    `**rotate_half**`**：实现 90° 旋转的向量操作**
-    
+
+    $$
+    \begin{pmatrix}
+    x_i^{\text{new}} \\
+    x_{i+d/2}^{\text{new}}
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+    \cos\theta_i & -\sin\theta_i \\
+    \sin\theta_i & \cos\theta_i
+    \end{pmatrix}
+    \begin{pmatrix}
+    x_i \\
+    x_{i+d/2}
+    \end{pmatrix}
+    $$
+
+    **`rotate_half`：实现 90° 旋转的向量操作**
+
     ```python
     def rotate_half(x):
         x1 = x[..., : x.shape[-1] // 2]      # 前半部分：x0, x1, ..., x_{d/2-1}
         x2 = x[..., x.shape[-1] // 2 :]      # 后半部分：x_{d/2}, ..., x_{d-1}
         return torch.cat((-x2, x1), dim=-1)  # 拼接为 [-x_{d/2}, ..., -x_{d-1}, x0, ..., x_{d/2-1}]
     ```
-    
+
     **应用 RoPE 公式**
-    
+
     ```python
     q_embed = (q * cos) + (rotate_half(q) * sin)
     k_embed = (k * cos) + (rotate_half(k) * sin)
     ```
-    
-    - **前半部分（**$i$**）**：
-    
-    $$q_i^{new}=qi⋅cos⁡θ_i−q_{i+d/2}⋅sin⁡θ_i$$
-    
-    - **后半部分（**$i+d/2$**）**：
-    
-    $$q_{i+d/2}^{new}=q_i⋅sin⁡θ_i+q_{i+d/2}⋅cos⁡θ_i$$
-    
+
+    - **前半部分（$i$）**：
+
+    $$
+    q_i^{\text{new}} = q_i \cdot \cos\theta_i - q_{i+d/2} \cdot \sin\theta_i
+    $$
+
+    - **后半部分（$i+d/2$）**：
+
+    $$
+    q_{i+d/2}^{\text{new}} = q_i \cdot \sin\theta_i + q_{i+d/2} \cdot \cos\theta_i
+    $$
 
 - **步骤 3：调整维度以适配 attention 接口**
-    
+
     ```python
     query_states = query_states.transpose(0, 1).unsqueeze(0)  # (1, H, N, head_dim)
     key_states   = key_states.transpose(0, 1).unsqueeze(0)    # (1, H, N, head_dim)
     value_states = value_states.transpose(0, 1).unsqueeze(0)  # (1, H, N, head_dim)
     ```
-    
 
 - **步骤 4：分路径处理注意力（关键！）**
-    
+
     - **路径 A：FlashAttention-2（推荐）**
-        
+
         ```python
         if self.config._attn_implementation == "flash_attention_2":
             max_seqlen = (cu_seqlens[1:] - cu_seqlens[:-1]).max()
@@ -1349,26 +1335,24 @@ class Qwen2_5_VLVisionAttention(nn.Module):
                 ...
             )
         ```
-        
-        - `**cu_seqlens**`：告诉 FlashAttention 每张图像的 token 边界
-        
-        - `**max_seqlen**`：最长子序列长度（用于 kernel 显存分配）
-        
+
+        - `cu_seqlens`：告诉 FlashAttention 每张图像的 token 边界
+
+        - `max_seqlen`：最长子序列长度（用于 kernel 显存分配）
+
         - **优势**：
-            
+
             - O(1) 显存复杂度（不存储 attention 矩阵）
-            
+
             - 支持变长序列
-            
+
             - 极速计算
-            
-        
-    
+
     - **路径 B：Eager / 其他实现（fallback）**
-        
+
         ```python
         else:
-            lengths = cu_seqlens[1:] - cu_seqlens[:-1]  
+            lengths = cu_seqlens[1:] - cu_seqlens[:-1]
             splits = [torch.split(tensor, lengths.tolist(), dim=2) for tensor in (q, k, v)]
             attn_outputs = [
                 attention_interface(self, q_i, k_i, v_i, is_causal=False, ...)[0]
@@ -1376,30 +1360,27 @@ class Qwen2_5_VLVisionAttention(nn.Module):
             ]
             attn_output = torch.cat(attn_outputs, dim=1)
         ```
-        
+
         - **手动拆分**：按 `lengths` 将 `(1, H, N, D)` 拆分为多个 `(1, H, L_i, D)`
-        
+
         - 对每张图像**单独做 attention**
-        
+
         - 拼接结果 → `(1, H, N, D)`
-        
+
         - **缺点**：显存占用高（需存储 full attention matrix），速度慢
-        
-    
 
 - **步骤 5：输出投影**
-    
+
     ```python
     attn_output = attn_output.reshape(seq_length, -1).contiguous()  # (N, D)
     attn_output = self.proj(attn_output)  # (N, D)
     ```
-    
-    - `reshape(seq_length, -1)`: `(N, H * head_dim) = (N, D)`
-    
-    - `contiguous()`: 确保内存连续，提升后续操作效率
-    
 
-### **多层感知机（MLP）模块**
+    - `reshape(seq_length, -1)`: `(N, H * head_dim) = (N, D)`
+
+    - `contiguous()`: 确保内存连续，提升后续操作效率
+
+### 多层感知机（MLP）模块
 
 **Qwen2.5-VL 模型中的多层感知机（MLP）模块**，采用的是现代大语言模型（如 LLaMA、Qwen、Mistral 等）中广泛使用的 **Gated MLP（或称 SwiGLU 激活结构）**。
 
@@ -1417,8 +1398,6 @@ class Qwen2_5_VLMLP(nn.Module):
     def forward(self, hidden_state):
         return self.down_proj(self.act_fn(self.gate_proj(hidden_state)) * self.up_proj(hidden_state))
 ```
-
-  
 
 # Qwen2.5 LM Decoder
 
@@ -1580,7 +1559,7 @@ class Qwen2_5_VLTextModel(Qwen2_5_VLPreTrainedModel):
         )
 ```
 
-## **Step1:** `Embedding`
+## Step 1：Embedding
 
 用于将**离散的整数索引**（如 token ID）映射为**稠密的连续向量**（即嵌入向量）
 
@@ -1589,26 +1568,24 @@ nn.Embedding(config.vocab_size, config.hidden_size, self.padding_idx)
 ```
 
 - `config.vocab_size`
-    
+
     - **作用**：词汇表大小，即模型能识别的不同 token 的总数。
-    
+
     - **示例**：如果词汇表有 151,936 个词（如 Qwen 系列），则 `vocab_size = 151936`。
-    
+
     - **嵌入矩阵形状**：第一维为 `vocab_size`，每个 token 对应一行向量。
-    
 
 - `config.hidden_size`
-    
+
     - **作用**：每个 token 嵌入向量的维度（也称为 embedding dimension 或 hidden size）。
-    
+
     - **示例**：若 `hidden_size = 4096`，则每个 token 被映射为一个 4096 维的向量。
-    
-    - **与模型一致**：这个维度通常等于 Transformer 层的隐藏层大小（即 `d_model`
-    
 
-## **Step2: 旋转位置编码**（RoPE, Rotary Position Embedding）模块
+    - **与模型一致**：这个维度通常等于 Transformer 层的隐藏层大小（即 `d_model`）。
 
-**Qwen2.5-VL**（多模态大语言模型）中的 **旋转位置编码**（RoPE, Rotary Position Embedding）模块，专门用于处理视觉-语言模型中 **非标准的位置 ID**
+## Step 2：旋转位置编码（RoPE, Rotary Position Embedding）模块
+
+**Qwen2.5-VL**（多模态大语言模型）中的**旋转位置编码**（RoPE, Rotary Position Embedding）模块，专门用于处理视觉-语言模型中的**非标准位置 ID**。
 
 ```python
 class Qwen2_5_VLRotaryEmbedding(nn.Module):
@@ -1650,65 +1627,58 @@ class Qwen2_5_VLRotaryEmbedding(nn.Module):
 ```
 
 - **1. 扩展** `inv_freq` **以匹配多维位置编码**
-    
+
     ```python
     inv_freq_expanded = self.inv_freq[None, None, :, None].float().expand(3, position_ids.shape[1], -1, 1)
     ```
-    
+
     - `self.inv_freq`: 原始形状 `(dim // 2,)`
-    
+
     - 经过索引 `[None, None, :, None]` → `(1, 1, dim//2, 1)`
-    
+
     - `.expand(3, position_ids.shape[1], -1, 1)` → 形状变为 `(3, bs, dim//2, 1)`
-    
 
 - **2. 处理** `position_ids`
-    
+
     ```python
     position_ids_expanded = position_ids[:, :, None, :].float()  # shape (3, bs, 1, positions)
     ```
-    
+
     - 经过索引 `[:, :, None, :]` → `(3, bs, 1, seq_len)`
-    
 
 - **3. 计算频率** `freqs`
-    
+
     ```python
     device_type = x.device.type if isinstance(x.device.type, str) and x.device.type != "mps" else "cpu"
     with torch.autocast(device_type=device_type, enabled=False):  # Force float32
         freqs = (inv_freq_expanded.float() @ position_ids_expanded.float()).transpose(2, 3)
     ```
-    
-    - 禁用 `autocast`：确保 RoPE 计算在 `float32` 下进行，避免精度损失（尤其在 `bfloat16` 训练时）。
-    
-    - 矩阵乘法：`inv_freq_expanded @ position_ids_expanded`
-        
-        - `(3, bs, dim//2, 1) @ (3, bs, 1, seq_len)` → 广播后得到 `(3, bs, dim//2, seq_len)`
-        
-        - `.transpose(2, 3)` → `(3, bs, seq_len, dim//2)`
-        
-    
-    - 每个坐标维度（3 个）独立计算 RoPE 频率。
-    
 
-- **4. 构建** `cos` **和** `sin`
-    
+    - 禁用 `autocast`：确保 RoPE 计算在 `float32` 下进行，避免精度损失（尤其在 `bfloat16` 训练时）。
+
+    - 矩阵乘法：`inv_freq_expanded @ position_ids_expanded`
+
+        - `(3, bs, dim//2, 1) @ (3, bs, 1, seq_len)` → 广播后得到 `(3, bs, dim//2, seq_len)`
+
+        - `.transpose(2, 3)` → `(3, bs, seq_len, dim//2)`
+
+    - 每个坐标维度（3 个）独立计算 RoPE 频率。
+
+- **4. 构建 `cos` 和 `sin`**
+
     ```python
     emb = torch.cat((freqs, freqs), dim=-1)  # (3, bs, seq_len, dim)
     cos = emb.cos() * self.attention_scaling
     sin = emb.sin() * self.attention_scaling
     ```
-    
+
     - 将 `freqs` 拼接两次，得到完整维度 `dim`（因为 RoPE 假设维度成对出现：`[cos θ, sin θ]`）。
-    
+
     - 应用 `attention_scaling`
-    
+
     - 最终 `cos` 和 `sin` 形状：`(3, bs, seq_len, dim)`
-    
 
-  
-
-## **Setp3: 解码器层**（`Qwen2_5_VLDecoderLayer`）
+## Step 3：解码器层（Qwen2_5_VLDecoderLayer）
 
 **Qwen2.5-VL 模型中的一个解码器层**（`Qwen2_5_VLDecoderLayer`），并实现了标准的 **Transformer 解码器结构**，但针对 **多模态输入**（文本 + 图像/视频）和 **长上下文处理** 进行了专门优化。
 
@@ -1798,11 +1768,11 @@ class Qwen2_5_VLDecoderLayer(GradientCheckpointingLayer):
 ```
 
 - **1、Attention 子层（Pre-Norm + Residual）**
-    
+
     ```python
     residual = hidden_states
     hidden_states = self.input_layernorm(hidden_states)
-    
+
     # Self Attention
     hidden_states, self_attn_weights = self.self_attn(
         hidden_states=hidden_states,
@@ -1817,43 +1787,40 @@ class Qwen2_5_VLDecoderLayer(GradientCheckpointingLayer):
     )
     hidden_states = residual + hidden_states
     ```
-    
+
     - **先 LayerNorm**：`input_layernorm` 对输入做 RMS 归一化
-    
+
     - **调用多模态注意力**：内部使用 M-ROPE 处理 3D 位置，GQA 降低 KV 显存，滑动窗口限制注意力范围
-    
+
     - **残差连接**：将原始输入加回注意力输出
-    
 
 - **2、MLP 子层（Pre-Norm + Residual）**
-    
+
     ```python
     residual = hidden_states
     hidden_states = self.post_attention_layernorm(hidden_states)
     hidden_states = self.mlp(hidden_states)
     hidden_states = residual + hidden_states
     ```
-    
+
     - **第二个 LayerNorm**：`post_attention_layernorm` 对 attention 输出归一化
-    
+
     - **MLP 结构**：Qwen2 使用 **SwiGLU** 激活（比 ReLU/GELU 更强）
-    
+
     - **残差连接**：将 attention 输出加回 MLP 输出
-    
 
 - **3、 输出**
-    
+
     ```python
     outputs = (hidden_states,)
-    
+
     if output_attentions:
         outputs += (self_attn_weights,)
-    
+
     return outputs
     ```
-    
 
-### **RMSNorm（Root Mean Square Layer Normalization）**
+### RMSNorm（Root Mean Square Layer Normalization）
 
 **RMSNorm（Root Mean Square Layer Normalization）**，用于替代标准 LayerNorm 的归一化方法。它在结构上比传统 LayerNorm 更简单、计算更高效，且在大语言模型中表现良好。
 
@@ -1879,21 +1846,23 @@ class Qwen2RMSNorm(nn.Module):
 
 RMSNorm 的核心思想是：**只对激活值进行缩放（scale），不进行平移（no bias/centering）**。
 
-对于一个向量 $x∈R^d$，RMSNorm 定义为：
+对于一个向量 $x \in \mathbb{R}^d$，RMSNorm 定义为：
 
-$$RMSNorm(x)=\frac {x} {RMS(x)}⊙γ$$
+$$
+\operatorname{RMSNorm}(x) = \frac{x}{\operatorname{RMS}(x)} \odot \gamma
+$$
 
 其中：
 
-- $RMS(x)=\sqrt {\frac {1} {d}∑_{i=1}^d x_i^2}$是 **均方根（Root Mean Square）**
+- $\operatorname{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^{d} x_i^2}$ 是 **均方根（Root Mean Square）**
 
-- $γ∈R^d$是可学习的缩放参数（即 `self.weight`）
+- $\gamma \in \mathbb{R}^d$ 是可学习的缩放参数（即 `self.weight`）
 
-- $⊙$表示逐元素相乘（Hadamard product）
+- $\odot$ 表示逐元素相乘（Hadamard product）
 
 > 注意：没有减去均值（no centering），这是与标准 LayerNorm 的主要区别。
 
-### **多头注意力模块**（`Qwen2_5_VLAttention`）
+### 多头注意力模块（Qwen2_5_VLAttention）
 
 **Qwen2.5-VL 模型中的多头注意力模块**（`Qwen2_5_VLAttention`），它针对 **多模态输入**（文本 + 图像/视频）进行了专门设计，融合了 **多模态旋转位置编码**（M-ROPE）
 
@@ -1992,7 +1961,7 @@ class Qwen2_5_VLAttention(nn.Module):
         return attn_output, attn_weights
 ```
 
-**步骤一、线性投影 Q/K/V**
+**步骤一：线性投影 Q/K/V**
 
 ```python
 query_states = self.q_proj(hidden_states)  # (B, L, num_heads * head_dim)
@@ -2000,7 +1969,7 @@ key_states = self.k_proj(hidden_states)    # (B, L, num_kv_heads * head_dim)
 value_states = self.v_proj(hidden_states)
 ```
 
-**步骤二、reshape 为多头格式**
+**步骤二：reshape 为多头格式**
 
 ```python
 query_states = query_states.view(bsz, q_len, -1, self.head_prot).transpose(1, 2)  # (B, H, L, D_h)
@@ -2010,7 +1979,7 @@ value_states = ...                                  # (B, KV_H, L, D_h)
 
 - 标准 **BHSD** 格式`(Batch, Head, Seq_Len, HeadDim)`
 
-**步骤三、应用多模态 RoPE**
+**步骤三：应用多模态 RoPE**
 
 ```python
 cos, sin = position_embeddings
@@ -2072,56 +2041,51 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim
 MRoPE 频率通道布局对比：Qwen2.5-VL 按 `mrope_section = [16, 24, 24]` 把 64 个频率通道连续切块；Qwen3-VL 改为 `[24, 20, 20]` 的交错排布。
 
 - **1. 扩展** `mrope_section`
-    
+
     ```python
     mrope_section = mrope_section * 2  # [T_dim, H_dim, W_dim] → [T_dim, H_dim, W_dim, T_dim, H_dim, W_dim]
     ```
-    
-    将 `head_dim` 切分为 **6 段**，对应：
-    
-    > Temporal 前半段、Height 前半段、Width 前半段、Temporal 后半段、Height 后半段、Width 后半段
-    
 
-- **2. 对** `cos` **和** `sin` **沿** `head_dim` **切分并重组**
-    
+    将 `head_dim` 切分为 **6 段**，对应：
+
+    > Temporal 前半段、Height 前半段、Width 前半段、Temporal 后半段、Height 后半段、Width 后半段
+
+- **2. 对 `cos` 和 `sin` 沿 `head_dim` 切分并重组**
+
     ```python
     cos = torch.cat([m[i % 3] for i, m in enumerate(cos.split(mrope_section, dim=-1))], dim=-1).unsqueeze(unsqueeze_dim)
     ```
-    
-    - `cos.split(mrope_section, dim=-1)` **：**将 `cos`（形状 `[3, B, L, D]`）沿 `head_dim`（`D`）切分为 6 块：
-        
+
+    - `cos.split(mrope_section, dim=-1)`：将 `cos`（形状 `[3, B, L, D]`）沿 `head_dim`（`D`）切分为 6 块：
+
         - 块0：Temporal RoPE 的前 `T_dim` 对通道（即 `2*T_dim` 个浮点）
-        
+
         - 块1：Height RoPE 的前 `H_dim` 对
-        
+
         - 块2：Width RoPE 的前 `W_dim` 对
-        
+
         - 块3：Temporal RoPE 的后 `T_dim` 对
-        
+
         - 块4：Height RoPE 的后 `H_dim` 对
-        
+
         - 块5：Width RoPE 的后 `W_dim` 对
-        
-    
+
     - `m[i % 3]` ：分
-        
+
         - 块0和块3对应 **Temporal（时间）维度** 的 RoPE 通道（前半段和后半段）
-        
+
         - 块1和块4应 **Height（高度）维度** 的 RoPE 通道（前半段和后半段）
-        
+
         - 块2和块5对应 **Width（宽度）维度**的 RoPE 通道（前半段和后半段）
-        
-    
 
 - **3. 对 Query 和 Key 应用旋转**
-    
+
     ```python
     q_embed = (q * cos) + (rotate_half(q) * sin)
     k_embed = (k * cos) + (rotate_half(k) * sin)
     ```
-    
 
-**步骤四、KV 缓存更新（推理时）**
+**步骤四：KV 缓存更新（推理时）**
 
 ```python
 if past_key_values is not None:
@@ -2133,7 +2097,7 @@ if past_key_values is not None:
 
 - 传递 `cos/sin` 是为了支持 **动态 RoPE**（如 `YaRN` 在缓存扩展时更新位置编码）。
 
-**步骤五、选择注意力实现后端**
+**步骤五：选择注意力实现后端**
 
 ```python
 attention_interface = eager_attention_forward  # 默认 PyTorch 实现
@@ -2142,17 +2106,16 @@ if self.config._attn_implementation != "eager":
 ```
 
 - 支持多种后端：
-    
+
     - `"eager"`：标准实现（O(L²) 显存）
-    
+
     - `"sdpa"`：`torch.nn.functional.scaled_dot_product_attention`（自动选 FlashAttention / Mem-Efficient）
-    
+
     - `"flash_attention_2"`：强制使用 FlashAttention-2（最快）
-    
 
 - 通过配置 `config._attn_implementation` 切换。
 
-**步骤六、调用注意力函数**
+**步骤六：调用注意力函数**
 
 ```python
 attn_output, attn_weights = attention_interface(
@@ -2183,10 +2146,9 @@ attn_output = torch.nn.functional.scaled_dot_product_attention(
     )
 ```
 
-- `**is_causal**`**（布尔值）：**自动应用 **下三角 causal mask**（即只允许 token 关注自身及之前的位置）  
-    
+- `is_causal`（布尔值）：自动应用**下三角 causal mask**（即只允许 token 关注自身及之前的位置）。
 
-**步骤七、输出投影**
+**步骤七：输出投影**
 
 ```python
 attn_output = attn_output.reshape(bsz, q_len, -1).contiguous()  # (B, L, H * D_h)
@@ -2195,7 +2157,7 @@ attn_output = self.o_proj(attn_output)  # (B, L, D)
 
 - 合并头维度，投影回 `hidden_size`
 
-### **多层感知机（MLP）模块**
+### 多层感知机（MLP）模块
 
 **Qwen2.5-VL 模型中的多层感知机（MLP）模块**，采用的是现代大语言模型（如 LLaMA、Qwen、Mistral 等）中广泛使用的 **Gated MLP（或称 SwiGLU 激活结构）**。
 
