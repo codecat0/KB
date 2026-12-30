@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#5a4a30" flood-opacity="0.10"/>
+  </filter>
+  <marker id="ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a6f62"/></marker>
+  <marker id="ar-maroon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f2b2b"/></marker>
+  <marker id="ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker>
+  <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f56"/></marker>
+  <marker id="ar-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a66a2c"/></marker>
+  <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b4a86"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="620" rx="14" fill="#fffdf8" stroke="#d9cfbf" stroke-width="1.2"/>
+<text x="44" y="44" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="23" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">Qwen3-VL 视频时间戳构造</text>
+<text x="44" y="71" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">2 秒 · 8 fps · 共 16 帧 → 按 fps=2 采样 4 帧 → 每 2 帧并成 1 个 temporal patch → 每个时间块前插入文本时间戳</text>
+<text x="60" y="111" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">原视频帧索引：0 … 15（2 秒，8 fps）</text>
+<line x1="100" y1="150" x2="1015" y2="150" stroke="#d9cfbf" stroke-width="3"/>
+<circle cx="100" cy="150" r="8" fill="#7f2b2b" stroke="#fffdf8" stroke-width="2"/>
+<text x="100" y="132" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">0.000s</text>
+<text x="100" y="178" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">frame 0</text>
+<circle cx="161" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="161" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">1</text>
+<circle cx="222" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="222" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">2</text>
+<circle cx="283" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="283" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">3</text>
+<circle cx="344" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="344" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">4</text>
+<circle cx="405" cy="150" r="8" fill="#7f2b2b" stroke="#fffdf8" stroke-width="2"/>
+<text x="405" y="132" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">0.625s</text>
+<text x="405" y="178" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">frame 5</text>
+<circle cx="466" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="466" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">6</text>
+<circle cx="527" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="527" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">7</text>
+<circle cx="588" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="588" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">8</text>
+<circle cx="649" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="649" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">9</text>
+<circle cx="710" cy="150" r="8" fill="#7f2b2b" stroke="#fffdf8" stroke-width="2"/>
+<text x="710" y="132" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">1.250s</text>
+<text x="710" y="178" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">frame 10</text>
+<circle cx="771" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="771" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">11</text>
+<circle cx="832" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="832" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">12</text>
+<circle cx="893" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="893" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">13</text>
+<circle cx="954" cy="150" r="3.6" fill="#cfc4b2"/>
+<text x="954" y="176" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">14</text>
+<circle cx="1015" cy="150" r="8" fill="#7f2b2b" stroke="#fffdf8" stroke-width="2"/>
+<text x="1015" y="132" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">1.875s</text>
+<text x="1015" y="178" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">frame 15</text>
+<rect x="60" y="182" width="1080" height="52" rx="10" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="74" y="204" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">np.linspace(0, 15, 4).round() = [0, 5, 10, 15]   →   时间戳 = idx / fps = [0.000, 0.625, 1.250, 1.875] 秒</text>
+<rect x="60" y="262" width="400" height="94" rx="10" fill="#eaf4ee" stroke="#bdd9c8" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="74" y="287" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">temporal patch 0：frame 0 + frame 5</text>
+<rect x="610" y="262" width="530" height="94" rx="10" fill="#eaf4ee" stroke="#bdd9c8" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="624" y="287" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">temporal patch 1：frame 10 + frame 15</text>
+<text x="74" y="318" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">平均时间戳 = (0.000 + 0.625) / 2 = 0.3125 s</text>
+<text x="74" y="338" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">格式化后文本：&lt;0.3 seconds&gt;</text>
+<text x="624" y="318" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">平均时间戳 = (1.250 + 1.875) / 2 = 1.5625 s</text>
+<text x="624" y="338" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">格式化后文本：&lt;1.6 seconds&gt;</text>
+<text x="60" y="408" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" fill="#7a6f62" font-weight="700" text-anchor="start" opacity="1.0">时间块 0 的文本占位符</text>
+<rect x="60" y="420" width="138" height="34" rx="17.0" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.1"/><text x="129.0" y="441.375" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">&lt;0.3 seconds&gt;</text>
+<line x1="200" y1="437" x2="208" y2="437" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="206" y="420" width="128" height="34" rx="17.0" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.1"/><text x="270.0" y="441.025" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#a66a2c" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|vision_start|&gt;</text>
+<line x1="336" y1="437" x2="344" y2="437" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="342" y="420" width="220" height="34" rx="17.0" fill="#eef3f8" stroke="#c9d8e6" stroke-width="1.1"/><text x="452.0" y="441.375" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#2f5d8a" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|video_pad|&gt; × 192</text>
+<line x1="564" y1="437" x2="572" y2="437" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="570" y="420" width="120" height="34" rx="17.0" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.1"/><text x="630.0" y="441.025" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#a66a2c" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|vision_end|&gt;</text>
+<text x="60" y="474" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.5" fill="#7a6f62" font-weight="700" text-anchor="start" opacity="1.0">时间块 1 的文本占位符</text>
+<rect x="60" y="486" width="138" height="34" rx="17.0" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.1"/><text x="129.0" y="507.375" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="600" text-anchor="middle" opacity="1.0">&lt;1.6 seconds&gt;</text>
+<line x1="200" y1="503" x2="208" y2="503" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="206" y="486" width="128" height="34" rx="17.0" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.1"/><text x="270.0" y="507.025" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#a66a2c" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|vision_start|&gt;</text>
+<line x1="336" y1="503" x2="344" y2="503" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="342" y="486" width="220" height="34" rx="17.0" fill="#eef3f8" stroke="#c9d8e6" stroke-width="1.1"/><text x="452.0" y="507.375" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#2f5d8a" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|video_pad|&gt; × 192</text>
+<line x1="564" y1="503" x2="572" y2="503" stroke="#7a6f62" stroke-width="1.3"  marker-end="url(#ar-muted)"/>
+<rect x="570" y="486" width="120" height="34" rx="17.0" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.1"/><text x="630.0" y="507.025" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="11.5" fill="#a66a2c" font-weight="600" text-anchor="middle" opacity="1.0">&lt;|vision_end|&gt;</text>
+<rect x="60" y="548" width="1080" height="54" rx="10" fill="#f1edf8" stroke="#c9bedf" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="74" y="570" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">注意：时间戳是普通文本 token，不是 T-RoPE 数值；mm_token_type_ids 只在 &lt;|video_pad|&gt; 位置为 2。</text>
+<text x="74" y="587" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">grid_thw = [2, 32, 24]；frame_seqlen = 32×24/4 = 192；每个时间块被 get_rope_index 视为独立的 T=1 视觉段。</text>
+</svg>

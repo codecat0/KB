@@ -24,6 +24,10 @@ Qwen3-VL 整体架构（引自 Qwen3-VL Technical Report Figure 1）
 
 # 数据处理部分：
 
+![[qwen3vl_data_pipeline.svg]]
+
+Qwen3-VL 数据处理流程：文本、图像（2×640×480）与视频（2s、8fps、采样 4 帧）如何对齐成统一 batch。
+
 **输入数据：**
 
 ```json
@@ -416,6 +420,10 @@ def _calculate_timestamps(self, indices, video_fps, merge_size=2):
 
 这 384 个 `<|video_pad|>` 后面会被替换成 384 个视觉特征位置。由于时间戳是普通文本 token，`mm_token_type_ids` 在时间戳、`<|vision_start|>`、`<|vision_end|>` 上都是 0，只有真正的 `<|video_pad|>` 是 2。
 
+![[qwen3vl_video_timestamp.svg]]
+
+Qwen3-VL 视频时间戳构造：16 帧按 `fps=2` 采样为 4 帧，每 2 帧合并成一个 temporal patch，并把平均时间戳以普通文本 token 插在视觉 token 之前。
+
 ## **Step 4：视觉 token 展开与最终 batch**
 
 图像和视频的 token 展开公式：
@@ -610,6 +618,10 @@ class Qwen3VLVisionModel(Qwen3VLPreTrainedModel):
 ```
 
 也就是说视觉侧前向分成 6 步：patch embedding → 可学习 2D 绝对位置插值 → 2D axial RoPE → packed attention + block 循环 → 中间层 DeepStack 提取 → 最终 2×2 MLP merger。
+
+![[qwen3vl_vision_deepstack.svg]]
+
+Qwen3-VL Vision Encoder 与 DeepStack：ViT 在第 8 / 16 / 24 层引出中间特征，经各自的 merger 后加到 LLM 前 3 层的视觉位置上。
 
 ## Step1：Patch Embedding
 
@@ -1403,6 +1415,10 @@ $$
 - 总计 `24 + 20 + 20 = 64 = head_dim / 2`，与 `mrope_section = [24, 20, 20]` 完全对应。
 
 最后 `torch.cat((freqs_thw, freqs_thw), dim=-1)` 把 64 维频率拼成 128 维（前 64 与后 64 相同），与标准 RoPE 的 `(freq, freq)` 结构一致：
+
+![[mrope_layout_comparison.svg]]
+
+MRoPE 频率通道布局对比：Qwen3-VL 通过 `slice(1, 60, 3)` / `slice(2, 60, 3)` 交错取出 H / W 通道，尾部 60–63 保持 T 轴；Qwen2.5-VL 则是 `[16, 24, 24]` 连续分块。
 
 ```text
 freqs_thw: [B, L, 64]

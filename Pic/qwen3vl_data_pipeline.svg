@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#5a4a30" flood-opacity="0.10"/>
+  </filter>
+  <marker id="ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a6f62"/></marker>
+  <marker id="ar-maroon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f2b2b"/></marker>
+  <marker id="ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker>
+  <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f56"/></marker>
+  <marker id="ar-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a66a2c"/></marker>
+  <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b4a86"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="700" rx="14" fill="#fffdf8" stroke="#d9cfbf" stroke-width="1.2"/>
+<text x="44" y="44" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="23" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">Qwen3-VL 数据处理流程</text>
+<text x="44" y="71" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">动态分辨率（factor=32）+ 2×2 block 顺序 + 视频显式时间戳；所有视觉 token 进入 LLM 前对齐</text>
+<text x="44" y="108" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="700" text-anchor="start" opacity="1.0">输入 / 具体示例</text>
+<text x="384" y="108" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="700" text-anchor="start" opacity="1.0">处理步骤</text>
+<text x="764" y="108" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="700" text-anchor="start" opacity="1.0">输出 / batch 字段</text>
+<rect x="44" y="122" width="300" height="92" rx="10" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="58" y="147" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">文本 + 占位符</text>
+<text x="58" y="165" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">tokenizer 先得到原始 input_ids</text>
+<text x="58" y="183" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">&lt;image&gt;/&lt;video&gt; 占位符 = 1 个 pad token</text>
+<text x="58" y="201" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">labels：媒体与用户输入 → -100</text>
+<rect x="384" y="122" width="340" height="92" rx="10" fill="#f1edf8" stroke="#c9bedf" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="398" y="147" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#5b4a86" font-weight="700" text-anchor="start" opacity="1.0">Qwen3VLTemplate._encode</text>
+<text x="398" y="165" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">调用 Template._encode(self, inputs)</text>
+<text x="398" y="183" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">按 media_type 分别处理图像/视频</text>
+<text x="398" y="201" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">最后生成 mm_token_type_ids</text>
+<rect x="764" y="122" width="392" height="92" rx="10" fill="#f1edf8" stroke="#c9bedf" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="778" y="147" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#5b4a86" font-weight="700" text-anchor="start" opacity="1.0">文本 batch 基础字段</text>
+<text x="778" y="165" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">input_ids [1, L]</text>
+<text x="778" y="183" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">labels [1, L] · loss_scale</text>
+<text x="778" y="201" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">mm_token_type_ids [1, L]（text=0）</text>
+<rect x="44" y="238" width="300" height="160" rx="10" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="58" y="263" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#a66a2c" font-weight="700" text-anchor="start" opacity="1.0">图像：2 张 640×480</text>
+<text x="58" y="281" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">smart_resize factor = 16×2 = 32</text>
+<text x="58" y="299" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">→ 640×480 不变</text>
+<text x="58" y="317" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">patchify：grid [1, 40, 30]</text>
+<text x="58" y="335" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">pixel_values [2400, 1536]</text>
+<text x="58" y="353" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">patch 维度 = 3×2×16×16 = 1536</text>
+<rect x="384" y="238" width="340" height="160" rx="10" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="398" y="263" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#a66a2c" font-weight="700" text-anchor="start" opacity="1.0">图像 token 展开</text>
+<text x="398" y="281" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">merge_length = 2² = 4</text>
+<text x="398" y="299" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">token_len = 1×40×30/4 = 300</text>
+<text x="398" y="317" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">每张图展开 300 个 &lt;|image_pad|&gt;</text>
+<text x="398" y="335" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">_extend_tokens 同步扩展 labels</text>
+<text x="398" y="353" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">mm_mask 标出视觉位置 → type=1</text>
+<rect x="764" y="238" width="392" height="160" rx="10" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="778" y="263" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#a66a2c" font-weight="700" text-anchor="start" opacity="1.0">图像 batch 结果</text>
+<text x="778" y="281" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">input_ids：文本 + 600 个 image token</text>
+<text x="778" y="299" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">pixel_values [2400, 1536]</text>
+<text x="778" y="317" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">image_grid_thw [[1,40,30], [1,40,30]]</text>
+<text x="778" y="335" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">mm_token_type_ids：600 个位置为 1</text>
+<text x="778" y="353" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">position_ids [3, 1, L]（模板另存第 0 行）</text>
+<rect x="44" y="422" width="300" height="178" rx="10" fill="#eaf4ee" stroke="#bdd9c8" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="58" y="447" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">视频：2s · 8fps → 4 帧</text>
+<text x="58" y="465" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">fps=2 采样 [0, 5, 10, 15]</text>
+<text x="58" y="483" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">smart_resize → 512×384</text>
+<text x="58" y="501" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">grid_thw = [2, 32, 24]</text>
+<text x="58" y="519" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">pixel_values_videos [1536, 1536]</text>
+<text x="58" y="537" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">frame_seqlen = 32×24/4 = 192</text>
+<rect x="384" y="422" width="340" height="178" rx="10" fill="#eaf4ee" stroke="#bdd9c8" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="398" y="447" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">视频 processor + 时间戳</text>
+<text x="398" y="465" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">processor(text, videos) 生成占位符串</text>
+<text x="398" y="483" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">每个 temporal patch 前插入</text>
+<text x="398" y="501" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">&lt;0.3 seconds&gt; / &lt;1.6 seconds&gt;</text>
+<text x="398" y="519" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">按换行拆成 splited_tokens[i]</text>
+<text x="398" y="537" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">每块：时间戳+vision_start+192 pad+vision_end</text>
+<rect x="764" y="422" width="392" height="178" rx="10" fill="#eaf4ee" stroke="#bdd9c8" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="778" y="447" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">视频 batch 结果</text>
+<text x="778" y="465" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">input_ids：含 384 个 video token</text>
+<text x="778" y="483" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">pixel_values_videos [1536, 1536]</text>
+<text x="778" y="501" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">video_grid_thw [[2, 32, 24]]</text>
+<text x="778" y="519" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">mm_token_type_ids：仅 video_pad 为 2</text>
+<text x="778" y="537" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">get_rope_index 内部拆成 2×[1,32,24]</text>
+<line x1="344" y1="168" x2="384" y2="168" stroke="#7a6f62" stroke-width="1.6"  marker-end="url(#ar-muted)"/>
+<line x1="724" y1="168" x2="764" y2="168" stroke="#7a6f62" stroke-width="1.6"  marker-end="url(#ar-muted)"/>
+<line x1="344" y1="318" x2="384" y2="318" stroke="#a66a2c" stroke-width="1.6"  marker-end="url(#ar-gold)"/>
+<line x1="724" y1="318" x2="764" y2="318" stroke="#a66a2c" stroke-width="1.6"  marker-end="url(#ar-gold)"/>
+<line x1="344" y1="510" x2="384" y2="510" stroke="#2f6f56" stroke-width="1.6"  marker-end="url(#ar-green)"/>
+<line x1="724" y1="510" x2="764" y2="510" stroke="#2f6f56" stroke-width="1.6"  marker-end="url(#ar-green)"/>
+<rect x="120" y="620" width="960" height="54" rx="10" fill="#f1edf8" stroke="#c9bedf" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="134" y="642" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.3" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">统一 batch：input_ids  ·  labels  ·  loss_scale  ·  mm_token_type_ids  ·  pixel_values(_videos)  ·  image/video_grid_thw  ·  position_ids（M-RoPE 3 行）</text>
+<line x1="194" y1="600" x2="280" y2="620" stroke="#a66a2c" stroke-width="1.6"  marker-end="url(#ar-gold)"/>
+<line x1="600" y1="600" x2="600" y2="620" stroke="#2f6f56" stroke-width="1.6"  marker-end="url(#ar-green)"/>
+</svg>

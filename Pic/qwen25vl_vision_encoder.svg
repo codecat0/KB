@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#5a4a30" flood-opacity="0.10"/>
+  </filter>
+  <marker id="ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a6f62"/></marker>
+  <marker id="ar-maroon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f2b2b"/></marker>
+  <marker id="ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker>
+  <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f56"/></marker>
+  <marker id="ar-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a66a2c"/></marker>
+  <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b4a86"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="860" rx="14" fill="#fffdf8" stroke="#d9cfbf" stroke-width="1.2"/>
+<text x="44" y="44" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="23" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">Qwen2.5-VL Visual Encoder</text>
+<text x="44" y="71" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">Patch Embed → 2D RoPE → 窗口重排 → 32 个 ViT Block（窗口/全局混合注意力）→ Merger 还原顺序</text>
+<rect x="44" y="100" width="250" height="136" rx="10" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="58" y="125" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#a66a2c" font-weight="700" text-anchor="start" opacity="1.0">1. Patch Embed</text>
+<text x="58" y="143" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">Conv3d kernel = 2×14×14</text>
+<text x="58" y="162" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">stride = kernel，bias = False</text>
+<text x="58" y="181" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">patch 1176 维 → hidden 1280（7B）</text>
+<rect x="324" y="100" width="250" height="136" rx="10" fill="#eef3f8" stroke="#c9d8e6" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="338" y="125" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2f5d8a" font-weight="700" text-anchor="start" opacity="1.0">2. 2D RoPE + 窗口重排</text>
+<text x="338" y="143" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">h / w 各 20 个频率 → 拼 40 维</text>
+<text x="338" y="162" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">cat(rot, rot) → 80 维（head_dim）</text>
+<text x="338" y="181" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">window_index 重排为 4×4 token 窗口</text>
+<rect x="604" y="100" width="250" height="136" rx="10" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="618" y="125" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">3. ViT Blocks ×32</text>
+<text x="618" y="143" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">pre-norm RMSNorm + SwiGLU MLP</text>
+<text x="618" y="162" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">非 full block：window attention</text>
+<text x="618" y="181" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">fullatt [7,15,23,31]：整图/整帧 attention</text>
+<rect x="884" y="100" width="266" height="136" rx="10" fill="#f1edf8" stroke="#c9bedf" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="898" y="125" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#5b4a86" font-weight="700" text-anchor="start" opacity="1.0">4. Merger + 还原顺序</text>
+<text x="898" y="143" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">2×2 merge：RMSNorm → Linear 5120</text>
+<text x="898" y="162" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">→ GELU → Linear → out_hidden 3584</text>
+<text x="898" y="181" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">argsort(window_index) 恢复原 token 顺序</text>
+<line x1="296" y1="168" x2="321" y2="168" stroke="#7a6f62" stroke-width="1.6"  marker-end="url(#ar-muted)"/>
+<line x1="576" y1="168" x2="601" y2="168" stroke="#7a6f62" stroke-width="1.6"  marker-end="url(#ar-muted)"/>
+<line x1="856" y1="168" x2="881" y2="168" stroke="#7a6f62" stroke-width="1.6"  marker-end="url(#ar-muted)"/>
+<text x="90" y="314" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">窗口注意力示意（合并后的 token 网格，每格 = 2×2 raw patch）</text>
+<rect x="90" y="330" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="352.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="134" y="330" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="352.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="178" y="330" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="352.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="222" y="330" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="352.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="266" y="330" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="352.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="310" y="330" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="352.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="354" y="330" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="352.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="398" y="330" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="352.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="90" y="374" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="396.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="134" y="374" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="396.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="178" y="374" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="396.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="222" y="374" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="396.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="266" y="374" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="396.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="310" y="374" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="396.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="354" y="374" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="396.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="398" y="374" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="396.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="90" y="418" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="440.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="134" y="418" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="440.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="178" y="418" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="440.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="222" y="418" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="440.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="266" y="418" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="440.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="310" y="418" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="440.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="354" y="418" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="440.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="398" y="418" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="440.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="90" y="462" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="484.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="134" y="462" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="484.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="178" y="462" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="484.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="222" y="462" width="44" height="44" fill="#f8ece9" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="484.0" r="3.2" fill="#7f2b2b" opacity="0.75"/>
+<rect x="266" y="462" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="484.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="310" y="462" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="484.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="354" y="462" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="484.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="398" y="462" width="44" height="44" fill="#eef3f8" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="484.0" r="3.2" fill="#2f5d8a" opacity="0.75"/>
+<rect x="90" y="506" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="528.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="134" y="506" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="528.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="178" y="506" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="528.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="222" y="506" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="528.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="266" y="506" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="528.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="310" y="506" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="528.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="354" y="506" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="528.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="398" y="506" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="528.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="90" y="550" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="572.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="134" y="550" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="572.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="178" y="550" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="572.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="222" y="550" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="572.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="266" y="550" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="572.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="310" y="550" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="572.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="354" y="550" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="572.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="398" y="550" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="572.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="90" y="594" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="616.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="134" y="594" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="616.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="178" y="594" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="616.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="222" y="594" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="616.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="266" y="594" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="616.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="310" y="594" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="616.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="354" y="594" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="616.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="398" y="594" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="616.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="90" y="638" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="112.0" cy="660.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="134" y="638" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="156.0" cy="660.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="178" y="638" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="200.0" cy="660.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="222" y="638" width="44" height="44" fill="#eaf4ee" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="244.0" cy="660.0" r="3.2" fill="#2f6f56" opacity="0.75"/>
+<rect x="266" y="638" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="288.0" cy="660.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="310" y="638" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="332.0" cy="660.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="354" y="638" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="376.0" cy="660.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="398" y="638" width="44" height="44" fill="#fbf2e6" stroke="#fffdf8" stroke-width="1.4"/>
+<circle cx="420.0" cy="660.0" r="3.2" fill="#a66a2c" opacity="0.75"/>
+<rect x="90" y="330" width="176" height="176" fill="none" stroke="#7f2b2b" stroke-width="2.6"/>
+<rect x="97" y="337" width="58" height="19" rx="4" fill="#fffdf8" fill-opacity="0.88" stroke="#7f2b2b" stroke-width="1"/>
+<text x="126" y="350.5" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">window 0</text>
+<rect x="266" y="330" width="176" height="176" fill="none" stroke="#2f5d8a" stroke-width="2.6"/>
+<rect x="273" y="337" width="58" height="19" rx="4" fill="#fffdf8" fill-opacity="0.88" stroke="#2f5d8a" stroke-width="1"/>
+<text x="302" y="350.5" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#2f5d8a" font-weight="700" text-anchor="middle" opacity="1.0">window 1</text>
+<rect x="90" y="506" width="176" height="176" fill="none" stroke="#2f6f56" stroke-width="2.6"/>
+<rect x="97" y="513" width="58" height="19" rx="4" fill="#fffdf8" fill-opacity="0.88" stroke="#2f6f56" stroke-width="1"/>
+<text x="126" y="526.5" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#2f6f56" font-weight="700" text-anchor="middle" opacity="1.0">window 2</text>
+<rect x="266" y="506" width="176" height="176" fill="none" stroke="#a66a2c" stroke-width="2.6"/>
+<rect x="273" y="513" width="58" height="19" rx="4" fill="#fffdf8" fill-opacity="0.88" stroke="#a66a2c" stroke-width="1"/>
+<text x="302" y="526.5" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#a66a2c" font-weight="700" text-anchor="middle" opacity="1.0">window 3</text>
+<text x="68" y="506" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="13" fill="#7a6f62" font-weight="700" text-anchor="middle" opacity="1.0">H</text>
+<text x="266" y="720" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7a6f62" font-weight="700" text-anchor="middle" opacity="1.0">W →</text>
+<text x="90" y="746" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">示例：raw 16×16 patches（grid_h=16, grid_w=16）→ 合并后 8×8 tokens；每个窗口 4×4 tokens</text>
+<rect x="540" y="322" width="610" height="142" rx="10" fill="#fbf2e6" stroke="#e6cfae" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="554" y="347" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#a66a2c" font-weight="700" text-anchor="start" opacity="1.0">窗口大小与 block 规则</text>
+<text x="554" y="369" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">vit_merger_window_size = window_size // merge_size // patch_size</text>
+<text x="554" y="389" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">                              = 112 // 2 // 14 = 4（合并后 token 边长）</text>
+<text x="554" y="409" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">每个窗口 = 4×4 = 16 个合并 token = 64 个 raw patch</text>
+<text x="554" y="429" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">32 层中仅 4 层做全局注意力：fullatt_block_indexes = [7, 15, 23, 31]</text>
+<text x="554" y="449" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">其余 28 层由 cu_window_seqlens 控制窗口内注意力</text>
+<rect x="540" y="488" width="610" height="152" rx="10" fill="#eef3f8" stroke="#c9d8e6" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="554" y="513" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15.5" fill="#2f5d8a" font-weight="700" text-anchor="start" opacity="1.0">前向中的两次索引操作</text>
+<text x="554" y="535" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">① hidden_states 先按 window_index 重排：</text>
+<text x="554" y="555" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">   每 4 个 patch 一组（spatial_merge_unit），再按窗口连续排列</text>
+<text x="554" y="575" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">② 32 个 block 共用同一组 2D RoPE（已随 token 一起重排）</text>
+<text x="554" y="595" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">③ Merger 后 hidden_states[argsort(window_index)] 还原顺序</text>
+<text x="554" y="615" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">④ 还原后的 token 顺序与 patchify 的 2×2 merge-block 顺序一致</text>
+<rect x="90" y="766" width="1060" height="72" rx="10" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="104" y="791" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">关键点</text>
+<text x="104" y="813" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">Qwen2.5-VL 的视觉注意力是「大部分窗口 + 少量全局」；窗口按合并后 token 网格划分，视频的每个时间切片分别计算 cu_seqlens。</text>
+<text x="104" y="832" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.0" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">相比 Qwen3-VL：Qwen3-VL 取消了窗口重排，所有 ViT block 都按逐时间片分段做全局空间注意力。</text>
+</svg>

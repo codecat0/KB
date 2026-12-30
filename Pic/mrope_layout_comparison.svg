@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="1.2" stdDeviation="1.8" flood-color="#5a4a30" flood-opacity="0.10"/>
+  </filter>
+  <marker id="ar-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a6f62"/></marker>
+  <marker id="ar-maroon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f2b2b"/></marker>
+  <marker id="ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5d8a"/></marker>
+  <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6f56"/></marker>
+  <marker id="ar-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a66a2c"/></marker>
+  <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b4a86"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="600" rx="14" fill="#fffdf8" stroke="#d9cfbf" stroke-width="1.2"/>
+<text x="44" y="44" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="23" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">MRoPE 频率通道分配：Qwen2.5-VL vs Qwen3-VL</text>
+<text x="44" y="71" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">以 head_dim=128 为例：共有 64 个频率对（通道 0…63），再镜像拼成 128 维 — cos / sin = cat(freq, freq)</text>
+<text x="44" y="126" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">Qwen2.5-VL  ·  chunked</text>
+<text x="44" y="150" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7a6f62" font-weight="600" text-anchor="start" opacity="1.0">mrope_section = [16,24,24]</text>
+<rect x="300" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="313" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="326" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="339" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="352" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="365" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="378" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="391" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="404" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="417" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="430" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="443" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="456" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="469" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="482" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="495" y="108" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="508" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="521" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="534" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="547" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="560" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="573" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="586" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="599" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="612" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="625" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="638" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="651" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="664" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="677" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="690" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="703" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="716" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="729" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="742" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="755" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="768" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="781" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="794" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="807" y="108" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="820" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="833" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="846" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="859" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="872" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="885" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="898" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="911" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="924" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="937" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="950" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="963" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="976" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="989" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1002" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1015" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1028" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1041" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1054" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1067" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1080" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1093" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1106" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1119" y="108" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<text x="305.5" y="170" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">0</text>
+<text x="1124.5" y="170" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">63</text>
+<line x1="300" y1="180" x2="506" y2="180" stroke="#7f2b2b" stroke-width="2"/>
+<line x1="300" y1="180" x2="300" y2="174" stroke="#7f2b2b" stroke-width="2"/>
+<line x1="506" y1="180" x2="506" y2="174" stroke="#7f2b2b" stroke-width="2"/>
+<text x="403.0" y="198" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7f2b2b" font-weight="700" text-anchor="middle" opacity="1.0">T × 16</text>
+<line x1="508" y1="180" x2="818" y2="180" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="508" y1="180" x2="508" y2="174" stroke="#2f5d8a" stroke-width="2"/>
+<line x1="818" y1="180" x2="818" y2="174" stroke="#2f5d8a" stroke-width="2"/>
+<text x="663.0" y="198" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#2f5d8a" font-weight="700" text-anchor="middle" opacity="1.0">H × 24</text>
+<line x1="820" y1="180" x2="1130" y2="180" stroke="#2f6f56" stroke-width="2"/>
+<line x1="820" y1="180" x2="820" y2="174" stroke="#2f6f56" stroke-width="2"/>
+<line x1="1130" y1="180" x2="1130" y2="174" stroke="#2f6f56" stroke-width="2"/>
+<text x="975.0" y="198" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#2f6f56" font-weight="700" text-anchor="middle" opacity="1.0">W × 24</text>
+<text x="44" y="220" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.2" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">apply_multimodal_rotary_pos_emb：cos / sin 沿 head_dim 切为 6 段 [16,24,24,16,24,24]，第 i 段按 i % 3 取 T/H/W</text>
+<line x1="44" y1="246" x2="1156" y2="246" stroke="#d9cfbf" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="44" y="306" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="15" fill="#342c24" font-weight="700" text-anchor="start" opacity="1.0">Qwen3-VL  ·  interleaved</text>
+<text x="44" y="330" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12.5" fill="#7a6f62" font-weight="600" text-anchor="start" opacity="1.0">mrope_section = [24,20,20]</text>
+<rect x="300" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="313" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="326" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="339" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="352" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="365" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="378" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="391" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="404" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="417" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="430" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="443" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="456" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="469" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="482" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="495" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="508" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="521" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="534" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="547" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="560" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="573" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="586" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="599" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="612" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="625" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="638" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="651" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="664" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="677" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="690" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="703" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="716" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="729" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="742" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="755" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="768" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="781" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="794" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="807" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="820" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="833" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="846" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="859" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="872" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="885" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="898" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="911" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="924" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="937" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="950" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="963" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="976" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="989" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1002" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1015" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1028" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1041" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1054" y="288" width="11" height="46" rx="2.5" fill="#2f5d8a" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1067" y="288" width="11" height="46" rx="2.5" fill="#2f6f56" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1080" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1093" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1106" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<rect x="1119" y="288" width="11" height="46" rx="2.5" fill="#7f2b2b" stroke="#fffdf8" stroke-width="0.8"/>
+<text x="305.5" y="350" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">0</text>
+<text x="1085.5" y="350" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">60</text>
+<text x="1124.5" y="350" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="10.5" fill="#7a6f62" font-weight="400" text-anchor="middle" opacity="1.0">63</text>
+<text x="44" y="400" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.2" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">recomposition_frequencies：以 T 为底；i&lt;60 时每 3 个通道按 T / H / W 交替；通道 60–63 保持 T</text>
+<rect x="296" y="280" width="84" height="62" rx="5" fill="none" stroke="#342c24" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="338.0" y="274" font-family="'IBM Plex Mono','Menlo','Consolas',monospace" font-size="12" fill="#342c24" font-weight="700" text-anchor="middle" opacity="1.0">T H W T H W …</text>
+<text x="300" y="376" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.2" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">T：20 + 4（尾部）= 24</text>
+<text x="560" y="376" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.2" fill="#2f5d8a" font-weight="700" text-anchor="start" opacity="1.0">H：1,4,…,58 = 20</text>
+<text x="820" y="376" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="12.2" fill="#2f6f56" font-weight="700" text-anchor="start" opacity="1.0">W：2,5,…,59 = 20</text>
+<rect x="44" y="436" width="542" height="126" rx="10" fill="#f8ece9" stroke="#e3c3bc" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="58" y="461" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" fill="#7f2b2b" font-weight="700" text-anchor="start" opacity="1.0">Qwen2.5-VL：连续分块（chunked）</text>
+<text x="58" y="479" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">频率谱被切成三段：T 占低频段、H/W 占中高频段</text>
+<text x="58" y="497" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">各轴覆盖的频段不均衡，长序列/长视频外推更敏感</text>
+<text x="58" y="515" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">实现：split(mrope_section × 2) + i % 3 取轴</text>
+<rect x="614" y="436" width="542" height="126" rx="10" fill="#eef3f8" stroke="#c9d8e6" stroke-width="1.3" filter="url(#shadow)"/>
+<text x="628" y="461" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2f5d8a" font-weight="700" text-anchor="start" opacity="1.0">Qwen3-VL：交错排布（interleaved）</text>
+<text x="628" y="479" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">每个轴都覆盖低 / 中 / 高频通道，频率谱更均衡</text>
+<text x="628" y="497" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">实现：slice(1, 60, 3) 取 H，slice(2, 60, 3) 取 W</text>
+<text x="628" y="515" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="11.8" fill="#7a6f62" font-weight="400" text-anchor="start" opacity="1.0">尾部通道 60–63 无对应 H/W 槽位，保持 T 轴</text>
+</svg>

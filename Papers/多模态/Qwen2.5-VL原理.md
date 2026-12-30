@@ -13,7 +13,19 @@ Code: https://github.com/QwenLM/Qwen2.5-VL
 
 Qwen2.5-VL架构图
 
+> [!note] 阅读说明
+> 本文按 **数据处理 → Visual Encoder → Qwen2.5 LM Decoder** 的顺序做源码级拆解，主要依据：
+> - Hugging Face Transformers 的 Qwen2.5-VL 实现：`modeling_qwen2_5_vl.py`、`configuration_qwen2_5_vl.py`、`processing_qwen2_vl.py`、`image_processing_qwen2_vl.py`、`video_processing_qwen2_vl.py`
+> - ms-swift 训练侧模板：`swift/llm/template/template/qwen.py` 中的 `Qwen2VLTemplate`（`version = 'v2_5'`）
+> - 技术报告：Qwen2.5-VL Technical Report（arXiv:2502.13923）
+>
+> 文中配图与流程图用于辅助理解源码数据流。Qwen3-VL 的对应解读见 [[Papers/多模态/Qwen3-VL原理|Qwen3-VL 原理]]，可以对照查看 MRoPE 布局、视觉编码器窗口注意力与视频时间戳的演进。
+
 # 数据处理部分：
+
+![[qwen25vl_data_pipeline.svg]]
+
+Qwen2.5-VL 数据处理流程：文本占位符展开与图像/视频 patch 张量在同一次 `_encode` 中完成对齐。
 
 **输入数据：**
 
@@ -667,6 +679,10 @@ class Qwen2_5_VisionTransformerPretrainedModel(Qwen2_5_VLPreTrainedModel):
 
         return hidden_states
 ```
+
+![[qwen25vl_vision_encoder.svg]]
+
+Qwen2.5-VL Visual Encoder 前向流程：Patch Embed → 2D RoPE 与窗口重排 → 32 层 ViT Block（窗口注意力 + 4 层全局注意力）→ Merger 后还原顺序。
 
 ## Step1：Patch Embedding
 
@@ -2050,6 +2066,10 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim
     k_embed = (k * cos) + (rotate_half(k) * sin)
     return q_embed, k_embed
 ```
+
+![[mrope_layout_comparison.svg]]
+
+MRoPE 频率通道布局对比：Qwen2.5-VL 按 `mrope_section = [16, 24, 24]` 把 64 个频率通道连续切块；Qwen3-VL 改为 `[24, 20, 20]` 的交错排布。
 
 - **1. 扩展** `mrope_section`
     
