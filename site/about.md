@@ -24,11 +24,12 @@ description: 关于作者、研究版图与知识库维护说明
 
 ## 代表性笔记
 
-- [[Papers/图像分割/SA-FracNet|SA-FracNet：形状感知肋骨骨折检测与分割]] — 检测 + 分割多任务、像素级对比预训练与形状先验的精读与锐评
-- [[Papers/多模态/EchoVLM- Dynamic Mixture-of-Experts Vision-Language Model for Universal Ultrasound Intelligence|EchoVLM：超声通用多模态大模型]] — MoE 视觉-语言模型在超声场景的适配
-- [[Papers/多模态/MedCLIPSeg Probabilistic Vision–Language Adaptation for Data-Efficient and Generalizable Medical Image Segmentation|MedCLIPSeg：概率视觉-语言适配的分割]] — 数据高效、可泛化的多模态分割思路
+- [[Papers/图像分割/Segment Anything|Segment Anything：提示驱动的通用图像分割模型]] — 图像编码器、提示编码器与掩码解码器的精读与源码要点
+- [[Papers/无监督/Leveraging large language and vision modelsfor knowledge extraction from large-scaleimage–text colonoscopy records|EndoKED：大规模图文结肠镜记录知识抽取]] — 用 LLM 从报告抽取弱标签、以 SAM 蒸馏像素级分割
 - [[Papers/无监督/Token Contrast for Weakly-Supervised Semantic Segmentation|Token Contrast：弱监督语义分割]] — 视觉 Transformer token 一致性驱动的弱监督分割
-- [[Papers/图像分割/图像分割|图像分割目录页]] 与 [[Papers/_概念/_概念|概念库目录页]] — 按方向与主题整理的完整入口
+- [[Papers/多模态/MedCLIPSeg Probabilistic Vision–Language Adaptation for Data-Efficient and Generalizable Medical Image Segmentation|MedCLIPSeg：概率视觉-语言适配的分割]] — 数据高效、可泛化的多模态医学图像分割
+- [[Papers/多模态/Qwen2.5-VL原理|Qwen2.5-VL 原理：源码级拆解]] — 数据处理、动态分辨率视觉编码器、MRoPE 与 LM Decoder
+- [[Papers/多模态/Qwen3-VL原理|Qwen3-VL 原理：源码级拆解]] — Interleaved MRoPE、DeepStack、显式视频时间戳与 SigLIP-2 视觉编码器
 
 ## 学术关注
 
