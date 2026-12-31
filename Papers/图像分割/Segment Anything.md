@@ -12,7 +12,7 @@ Code: https://github.com/facebookresearch/segment-anything
 
 > **Code：** [https://github.com/facebookresearch/segment-anything](https://github.com/facebookresearch/segment-anything)
 
-> **来源：**2023 IEEE/CVF International Conference on Computer Vision (ICCV)
+> **来源**：2023 IEEE/CVF International Conference on Computer Vision (ICCV)
 
   
 
@@ -72,7 +72,7 @@ Code: https://github.com/facebookresearch/segment-anything
     - 作用：提取图像的深层次特征表示，只需一次运行，便于后续交互操作。
     
 
-- **提示编码器（Prompt encoder）**处理两类提示：
+- **提示编码器（Prompt encoder）** 处理两类提示：
     
     - **稀疏提示**（Points, boxes, text）：
         

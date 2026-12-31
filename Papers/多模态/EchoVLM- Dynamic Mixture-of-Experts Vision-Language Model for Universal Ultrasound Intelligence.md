@@ -162,9 +162,12 @@ Code: https://github.com/Asunatan/EchoVLM
 
 - 这些专家通过下述公式进行加权和，$α$是学习的平衡系数，用于调节模型在泛用知识和超声专业知识之间的权衡。
     
-    $$Y=\alpha FFN(X)+(1-\alpha)[\lambda S(X)+\sum_{i=1}^kg_i(X)E_i(TopK(X))]  
-    \\\  
-    g_i(X)=\frac {e^{f_i(X)}} {\sum_{j=1}^ke^{f_j(X)}}$$
+    $$
+    \begin{aligned}
+    Y &= \alpha \, \mathrm{FFN}(X) + (1-\alpha)\left[\lambda S(X) + \sum_{i=1}^{k} g_i(X) E_i(\mathrm{TopK}(X))\right] \\
+    g_i(X) &= \frac{e^{f_i(X)}}{\sum_{j=1}^{k} e^{f_j(X)}}
+    \end{aligned}
+    $$
     
 
 ### 2.3 训练策略
@@ -179,9 +182,9 @@ Code: https://github.com/Asunatan/EchoVLM
 
 **Stage II：合作指导微调（Cooperative instruction fine-tuning）**
 
-- **优化机制:** 使用**LoRA（Low-Rank Adaptation）**对模型进行轻量级参数调整。LoRA通过引入低秩矩阵的增量参数（$∆W = AB^⊤$）对模型参数进行微调，而保持大部分基础参数不变。
+- **优化机制:** 使用**LoRA（Low-Rank Adaptation）** 对模型进行轻量级参数调整。LoRA通过引入低秩矩阵的增量参数（$\Delta W = AB^\top$）对模型参数进行微调，而保持大部分基础参数不变。
 
-- **模型调节:** 设有动态调制参数$λ∈[0,1]$，用以在通用“世界知识”和“超声领域知识”之间做平衡，调节模型在不同知识源上的贡献。
+- **模型调节:** 设有动态调制参数 $\lambda \in [0, 1]$，用以在通用“世界知识”和“超声领域知识”之间做平衡，调节模型在不同知识源上的贡献。
 
 - **训练目标:** 通过最小化一种复合损失（$L_{total}$）进行训练，包括：
 

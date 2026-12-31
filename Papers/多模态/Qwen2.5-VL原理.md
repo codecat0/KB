@@ -125,7 +125,7 @@ encoded = super()._encode(inputs)
 
 - `input_ids` ：输入数据
 
-- `labels` ：标签，其中**-100表示不计算损失**。
+- `labels` ：标签，其中 **-100表示不计算损失**。
 
 ## Step 2：处理多模态数据（图像或视频）
 

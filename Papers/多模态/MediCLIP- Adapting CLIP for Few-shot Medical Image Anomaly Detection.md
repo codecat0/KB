@@ -137,7 +137,7 @@ Code: https://github.com/cnulab/MediCLIP
 
 **引入可学习提示 (Adopting Learnable Prompts):**
 
-- 为了解决上述问题，作者放弃了手动设计的提示（manually designed prompts），转而使用[可学习提示](https://arxiv.org/abs/2109.01134)**[（learnable prompts）](https://arxiv.org/abs/2109.01134)进行异常检测。
+- 为了解决上述问题，作者放弃了手动设计的提示（manually designed prompts），转而使用[可学习提示](https://arxiv.org/abs/2109.01134)（learnable prompts）进行异常检测。
 
 - 这样做的目的是：
     
@@ -262,7 +262,7 @@ $$L=L_{focal}([S_n,S_a],Y)+L_{dice}(S_a,Y)$$
 
 - **机制：** CutPaste 任务随机选择一个图像块，并将其粘贴到图像的目标位置。
 
-- **技术细节：** 论文使用了增强版本，通过**泊松图像编辑（Poisson image editing）**技术实现图像块的无缝融合，使合成的异常看起来更自然。
+- **技术细节：** 论文使用了增强版本，通过**泊松图像编辑（Poisson image editing）** 技术实现图像块的无缝融合，使合成的异常看起来更自然。
 
 - **模拟的异常类型：** CutPaste 任务可以模拟医学影像中类似**错位（misplacement-like）的异常，例如骨折（fractures）**。
 
@@ -295,9 +295,9 @@ $$L=L_{focal}([S_n,S_a],Y)+L_{dice}(S_a,Y)$$
     
     - 定义$Y$在某一方向上的半径为$r$。对于源位置 $l$，目标位置$\hat l$ 被计算如下
     
-    $$\hat l=c+r(\frac {l-c} {∥l−c∥^2} (\frac {∥l−c∥_2} {r})^α)$$
+    $$\hat{l} = c + r\left(\frac{l - c}{\|l - c\|^2}\left(\frac{\|l - c\|_2}{r}\right)^\alpha\right)$$
     
-    - **参数**$α$**：** $α$ 控制着从中心点 $c$向外推斥的强度（intensity of repulsion）。$α$ 越大，推斥力越强，形变越显著。
+    - **参数**：$\alpha$ 控制着从中心点 $c$ 向外推斥的强度（intensity of repulsion）。$\alpha$ 越大，推斥力越强，形变越显著。
     
     - **像素替换：** 最终，源位置 $l$的像素被目标位置$\hat l$的像素所取代（$\hat {x_l} =x_{\hat l}$），从而在图像中创建扩张形变。
     
@@ -349,7 +349,7 @@ $$L=L_{focal}([S_n,S_a],Y)+L_{dice}(S_a,Y)$$
 
 - **GaussIntensityChange (高斯强度变化)：** 强度变化因子 $γ$在$[−0.6,−0.4)∪[0.4,0.6)$范围内均匀采样。
 
-- **Source (源任务)：**排斥强度控制参数 $α$ 在 $[2,4)$范围内均匀采样。
+- **Source (源任务)**：排斥强度控制参数 $α$ 在 $[2,4)$范围内均匀采样。
 
 - **异常形状：**
     

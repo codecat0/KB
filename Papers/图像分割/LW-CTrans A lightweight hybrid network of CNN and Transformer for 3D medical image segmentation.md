@@ -209,16 +209,16 @@ Code: https://github.com/hulinkuang/LW-CTrans
 - **数学公式**：描述了 `MPConv 块`如何计算输入特征图 $X$ 的输出 $X_{out}$：
     - 首先，输入 X 经过一个 `3x3x3` 的 `DWConv`，然后是 `Instance Normalization` ($B$) 和 LeakyReLU ($δ$)，得到中间特征 $\hat X$。
         
-        $$ \hat X=δ(B(C_{DW}^{3×3×3}(X))) $$
+        $$\hat{X} = \delta(B(C_{DW}^{3 \times 3 \times 3}(X)))$$
         
-    - 然后，$\hat X$ 通过三个不同核大小的 `DWConv`（分别对应 $i=1,2,3$ 的 $C_{DW}^i$），捕获轴向（$D$）、冠状（$H$）和矢状（$W$）视图的特征 $X_D,X_H,X_W$。
+    - 然后，$\hat X$ 通过三个不同核大小的 `DWConv`（分别对应 $i=1,2,3$ 的 $C_{DW}^i$），捕获轴向（$D$）、冠状（$H$）和矢状（$W$）视图的特征 $X_D, X_H, X_W$。
         
-        $$ X_D,X_H,X_W=δ(B(C_{DW}^i(X~))),i=1,2,3 $$
+        $$X_D, X_H, X_W = \delta(B(C_{DW}^i(X))), \quad i=1,2,3$$
         
-        - $C_{DW}^i$ 代表的核大小分别为 $1×3×3$（轴向特征）、$3×1×3（$冠状特征）和 $3×3×1$（矢状特征）。
-    - 最后，将这三个视图的特征进行拼接 (`CONCAT`)，并通过一个 `PWConv` ($CPW$) 得到最终输出 $X_{out}$。
+        - $C_{DW}^i$ 代表的核大小分别为 $1 \times 3 \times 3$（轴向特征）、$3 \times 1 \times 3$（冠状特征）和 $3 \times 3 \times 1$（矢状特征）。
+    - 最后，将这三个视图的特征进行拼接 (`CONCAT`)，并通过一个 `PWConv` ($C_{PW}$) 得到最终输出 $X_{out}$。
         
-        $$ X_{out}=C_{PW}([X_D,X_H,X_W]) $$
+        $$X_{out} = C_{PW}([X_D, X_H, X_W])$$
         
 
 ### 3.4. 多视角池化 Transformer (MVPFormer) 模块
@@ -242,7 +242,14 @@ Code: https://github.com/hulinkuang/LW-CTrans
 
 `MVP`操作的数学公式如下：
 
-$$ X_S=SagittalGAP(X)\\X_A=AxialGAP(X)\\X_C=CoronalGAP(X)\\MVP(X)=GAP(CONCAT(X_S,X_A,X_C)) $$
+$$
+\begin{aligned}
+X_S &= \operatorname{SagittalGAP}(X) \\
+X_A &= \operatorname{AxialGAP}(X) \\
+X_C &= \operatorname{CoronalGAP}(X) \\
+\operatorname{MVP}(X) &= \operatorname{GAP}(\operatorname{CONCAT}(X_S, X_A, X_C))
+\end{aligned}
+$$
 
 - 其中，$X$ 是输入特征图，$SagittalGAP$、$AxialGAP$ 和 $CoronalGAP$ 分别表示沿矢状面、轴向和冠状面的`GAP`操作，`CONCAT` 表示沿**通道轴**的拼接。
 
@@ -250,11 +257,14 @@ $$ X_S=SagittalGAP(X)\\X_A=AxialGAP(X)\\X_C=CoronalGAP(X)\\MVP(X)=GAP(CONCAT(X_S
 
 在用提出的MVP操作替换自注意力后，第 $l$ 个MVPFormer块的输出计算如下 ：
 
-$$ \hat x^l=MVP(x^{l−1})+x^{l−1}\\x^l=MLP(\hat x^l)+\hat x^l
-
+$$
+\begin{aligned}
+\hat{x}^l &= \operatorname{MVP}(x^{l-1}) + x^{l-1} \\
+x^l &= \operatorname{MLP}(\hat{x}^l) + \hat{x}^l
+\end{aligned}
 $$
 
-其中 $x^{l−1}$ 是来自第 $l-1$ 块的输入，$\hat x^l$ 是MVP的输出，$x^l$ 是第 $l$ 个MVPFormer块的最终输出。
+其中 $x^{l-1}$ 是来自第 $l-1$ 块的输入，$\hat x^l$ 是MVP的输出，$x^l$ 是第 $l$ 个MVPFormer块的最终输出。
 
 ### 3.5. CNN 和 Transformer 的混合模块
 
@@ -268,7 +278,14 @@ $$
 
 **并行混合模块的数学公式如下：**
 
-$$ X_T,X_C=ChannelSplit(X)\\\hat X_T=MVPFormer(X_T)\\\hat X_C=MPConv(X_C)\\X_{out}=CONCAT(\hat X_C,\hat X_T) $$
+$$
+\begin{aligned}
+X_T, X_C &= \operatorname{ChannelSplit}(X) \\
+\hat{X}_T &= \operatorname{MVPFormer}(X_T) \\
+\hat{X}_C &= \operatorname{MPConv}(X_C) \\
+X_{out} &= \operatorname{CONCAT}(\hat{X}_C, \hat{X}_T)
+\end{aligned}
+$$
 
 - 其中，$X_T$ 和 $X_C$ 分别表示MVPFormer和MPConv块的输入，$\hat X_T$ 和 $\hat X_C$ 分别表示它们的输出。
 
@@ -296,13 +313,13 @@ $$ X_T,X_C=ChannelSplit(X)\\\hat X_T=MVPFormer(X_T)\\\hat X_C=MPConv(X_C)\\X_{ou
 
 采用了 **Dice 损失 (dice loss)** 和 **交叉熵损失 (cross-entropy loss)** 的组合作为最终的损失函数。
 
-- **Dice 损失:**Dice 损失用于评估预测结果和真实标签之间的重叠程度，定义如公式所示：
+- **Dice 损失**:Dice 损失用于评估预测结果和真实标签之间的重叠程度，定义如公式所示：
     
     $$ L_{dice}=1−\frac {2∑_{i=1}^Np_ig_i+ϵ} {∑_{i=1}^Np_i^2+∑_{i=1}^Ng_i^2+ϵ} $$
     
     其中，$p_i$ 和 $g_i$ 分别表示第 $i$ 个体素的预测标签和真实标签，$ϵ$ 是一个很小的常数，用于避免分母为零。
     
-- **交叉熵损失：**交叉熵损失用于衡量预测概率分布与真实标签分布之间的差异，定义如公式所示：
+- **交叉熵损失**：交叉熵损失用于衡量预测概率分布与真实标签分布之间的差异，定义如公式所示：
     
     $$ L_{ce}=−∑_{i=1}^Ng_ilog(p_i) $$
     
@@ -323,14 +340,14 @@ $$ X_T,X_C=ChannelSplit(X)\\\hat X_T=MVPFormer(X_T)\\\hat X_C=MPConv(X_C)\\X_{ou
     - **任务：** 卒中病灶分割（Stroke lesion segmentation）。
     - **内容：** 包含397个非增强CT (NCCT) 扫描，描绘了急性缺血性卒中病例，症状发作到CT扫描的时间少于24小时。患者随后在24小时内进行了弥散加权MRI (DWI) 扫描。
     - **扫描参数：** NCCT扫描的切片厚度为5毫米。
-    - **分辨率和体积大小范围：** 分辨率范围为 $[0.40–2.04 mm,0.40–2.04 mm,3–11 mm]$，体积大小范围为 $[512, 512, 11-63]$。
+    - **分辨率和体积大小范围：** 分辨率范围为 [0.40–2.04 mm, 0.40–2.04 mm, 3–11 mm]，体积大小范围为 [512, 512, 11-63]。
     - **数据划分：** 随机选择305个NCCT扫描用于训练，40个用于验证，剩下的52个用于测试。
 - **胰腺数据集 (Pancreas dataset)**
     - **任务：** 胰腺癌分割（Pancreas cancer segmentation）。
     - **内容：** 来源于Medical Decathlon的第7个任务，提供了281个带有胰腺和癌症真实标签 (GTs) 的CT扫描。感兴趣区域 (ROIs) 对应于胰腺实质和胰腺肿块（囊肿或肿瘤）。
     - **特点：** 该数据集的挑战在于标签不平衡，包括大（背景）、中（胰腺）和小（肿瘤）结构。
     - **数据来源：** 美国纽约纪念斯隆凯特琳癌症中心 (Memorial Sloan Kettering Cancer Center)。
-    - **分辨率和体积大小范围：** 分辨率范围为 $[0.60–0.97 mm,0.60–0.97 mm,0.70–7.5 mm]$，体积大小范围为 $[512, 512, 37–751]$。
+    - **分辨率和体积大小范围：** 分辨率范围为 [0.60–0.97 mm, 0.60–0.97 mm, 0.70–7.5 mm]，体积大小范围为 [512, 512, 37–751]。
     - **数据划分：** 随机选择196例用于训练，28例用于验证，57例用于测试。
 - **BraTS2019**
     - **任务：** 脑肿瘤分割（Brain tumor segmentation）。
@@ -340,7 +357,7 @@ $$ X_T,X_C=ChannelSplit(X)\\\hat X_T=MVPFormer(X_T)\\\hat X_C=MPConv(X_C)\\X_{ou
         - 整个肿瘤 (WT, 等于 ET+ED+NET)。
         - 增强肿瘤 (ET)。
         - 肿瘤核心 (TC, 等于 ED+NET)。
-    - **分辨率和体积大小范围：** 分辨率为 $[1.0 mm,1.0 mm,1.0 mm]$，体积大小范围为 $[240, 240, 155]$。
+    - **分辨率和体积大小范围：** 分辨率为 [1.0 mm, 1.0 mm, 1.0 mm]，体积大小范围为 [240, 240, 155]。
     - **数据划分：** 仅使用原始训练集，随机选择234例用于训练，34例用于验证，67例用于测试。
 
 ### 4.2. 实现细节 (Implementation details)
@@ -356,9 +373,9 @@ $$ X_T,X_C=ChannelSplit(X)\\\hat X_T=MVPFormer(X_T)\\\hat X_C=MPConv(X_C)\\X_{ou
     - $λ$ 在所有实验中设置为1。
 - **数据预处理：**
     - **重采样：** 所有扫描都被重采样到每个数据集的中值分辨率：
-        - AISD: $0.4375×0.4375×8.0 mm$
-        - Pancreas: $0.8027×0.8027×2.5 mm$
-        - BraTS2019: $1.0×1.0×1.0 mm$
+        - AISD: 0.4375×0.4375×8.0 mm
+        - Pancreas: 0.8027×0.8027×2.5 mm
+        - BraTS2019: 1.0×1.0×1.0 mm
     - **插值：** $z$ 轴方向采用最近邻插值 (nearest-neighbor interpolation)，$xy$ 平面采用双线性插值 (bilinear interpolation)。
     - **切块大小 (Patch sizes)：** 训练和推理的切块大小分别为：
         - AISD: $320×320×16$

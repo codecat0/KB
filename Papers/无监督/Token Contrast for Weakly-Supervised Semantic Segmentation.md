@@ -106,13 +106,13 @@ ViT 的自注意力具有低通滤波特性，多层堆叠等价于反复空间�
 | patch 网格 (h,w)   | —                                                                       | $28\times 28$                                   | $H_0/16,\ W_0/16$                 |
 | patch 数 n        | —                                                                       | 784                                             | $n=h\cdot w$                      |
 | 特征维 d            | —                                                                       | 768                                             | ViT-B `embed_dim`                 |
-| 中间层 tokens $F^m$ | $\mathbb{R}^{n \times d} 或 \mathbb{R}^{B \times d \times h \times w}$   | $784\times 768 / B\times 768\times 28\times 28$ | 辅助层输出（论文用前者，源码 `to_2D` 后用后者）      |
+| 中间层 tokens $F^m$ | $\mathbb{R}^{n \times d}$ 或 $\mathbb{R}^{B \times d \times h \times w}$ | $784\times 768 / B\times 768\times 28\times 28$ | 辅助层输出（论文用前者，源码 `to_2D` 后用后者） |
 | 最终层 tokens F     | 同 $F^m$                                                                 | 同上                                              | 用于 PTC 与最终 CAM                    |
 | 辅助头权重 $\theta^m$ | $\mathbb{R}^{C' \times d}$                                              | $20\times 768$                                  | `aux_classifier`；C'=C-1 为前景类数     |
 | **辅助 CAM $M^m$** | **$\mathbb{R}^{C' \times h \times w}$（或 $B\times C'\times h\times w$）** | **$20\times 28\times 28$**                      | 每类一张空间激活图，值域经 ReLU+max 归一化到 [0,1] |
-| 伪 token 标签 $Y^m$ | $\mathbb{R}^{h \times w}（或 B\times h\times w）$                          | $28\times 28$                                   | 每位置：前景类 id / 背景 0 / 不确定 255       |
-| affinity mask    | $\mathbb{R}^{n \times n}（或 B\times n\times n）$                          | $784\times 784$                                 | PTC 正负对：同标为 1，异标为 0，ignore 为 255  |
-| class token      | $\mathbb{R}^{d}（或 B\times d）$                                           | 768                                             | ViT 输出的分类 token                   |
+| 伪 token 标签 $Y^m$ | $\mathbb{R}^{h \times w}$（或 $B\times h\times w$） | $28\times 28$ | 每位置：前景类 id / 背景 0 / 不确定 255 |
+| affinity mask | $\mathbb{R}^{n \times n}$（或 $B\times n\times n$） | $784\times 784$ | PTC 正负对：同标为 1，异标为 0，ignore 为 255 |
+| class token | $\mathbb{R}^{d}$（或 $B\times d$） | 768 | ViT 输出的分类 token |
 | CTC 投影 p,q       | $\mathbb{R}^{D_{\mathrm{proj}}}$                                        | 1024                                            | `CTCHead` 输出维                     |
 | 局部裁剪             | $\mathbb{R}^{B \times 3 \times 96 \times 96}$                           | —                                               | CTC 正/负局部视图                       |
 | 最终 CAM           | $\mathbb{R}^{C' \times h \times w}$                                     | $20\times 28\times 28$                            | 由最终层 F + `classifier` 得到          |
@@ -306,7 +306,7 @@ CTC 的效果高度依赖**负样本是否真的是背景**。若把含物体的
 | ------------ | ------------ | -------------------- |
 | 0            | 可靠背景         | $\le \beta_l$（0.25）  |
 | 1            | 不确定（待挖的正样本池） | $(\beta_l, \beta_h)$ |
-| 2            | 可靠前景（高置信物体）  | $\ge \beta_h（0.7）$   |
+| 2            | 可靠前景（高置信物体）  | $\ge \beta_h$（0.7） |
 
 与 PTC 的伪标签划分一致，保证两套模块对“可信区域”的理解相同。
 

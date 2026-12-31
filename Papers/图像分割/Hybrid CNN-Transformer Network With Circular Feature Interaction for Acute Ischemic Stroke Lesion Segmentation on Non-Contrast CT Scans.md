@@ -21,7 +21,7 @@ Code: https://github.com/hulinkuang/Cl-SegNet
     - **分割挑战：** 然而，在NCCT图像上进行AIS病灶分割非常困难，主要原因在于NCCT图像存在**低对比度、噪声和伪影**。
     
 
-- **提出的解决方案和模型架构：**为了在NCCT上实现准确的AIS病灶分割，本研究提出了一种**混合卷积神经网络（CNN）和Transformer网络**，并结合了**循环特征交互**和**双侧差异学习**。该模型主要由以下几个部分组成：
+- **提出的解决方案和模型架构**：为了在NCCT上实现准确的AIS病灶分割，本研究提出了一种**混合卷积神经网络（CNN）和Transformer网络**，并结合了**循环特征交互**和**双侧差异学习**。该模型主要由以下几个部分组成：
     
     - **并行编码器（Parallel Encoders）：** 模型包含**并行的CNN编码器和Transformer编码器**，用于提取不同类型的特征。
     
@@ -29,7 +29,7 @@ Code: https://github.com/hulinkuang/Cl-SegNet
     
     - **共享CNN解码器（Shared CNN Decoder）：** 负责生成最终的分割结果。
     
-    - **双侧差异学习模块（Bilateral Difference Learning Module）：** 被置于解码器的底部，用于学习**大脑缺血侧与对侧（健康侧）**之间的差异信息。
+    - **双侧差异学习模块（Bilateral Difference Learning Module）：** 被置于解码器的底部，用于学习**大脑缺血侧与对侧（健康侧）** 之间的差异信息。
     
 
 - **模型关键创新点**
@@ -82,7 +82,7 @@ Code: https://github.com/hulinkuang/Cl-SegNet
 
 - **优势：** CNN能够很好地捕捉**局部信息**。
 
-- **局限性：** 由于卷积操作固有的**局部性（locality）**，基于CNN的方法在建模**长程依赖关系（long-range dependency，即全局信息）**方面存在限制，而全局信息对于图像分割任务至关重要。
+- **局限性：** 由于卷积操作固有的**局部性（locality）**，基于CNN的方法在建模**长程依赖关系（long-range dependency，即全局信息）** 方面存在限制，而全局信息对于图像分割任务至关重要。
 
 **Transformer 方法的优势与局限性**
 
@@ -134,7 +134,7 @@ Code: https://github.com/hulinkuang/Cl-SegNet
 
 - **解决挑战 A（有效捕获特征）：** 设计了**一个 CNN 编码器和一个 Transformer 编码器并行**运行，以分别有效地捕获 CNN 和 Transformer 特征。
 
-- **解决挑战 B（解决弱归纳偏置）：** 设计了一种新的 Transformer 块，称为 **Hybridformer** 块。通过引入卷积模块，使得模型能够更有效地收敛。 Hybridformer 块使用**不含参数的池化操作**代替多头自注意力（multi-head self-attention），并结合了一个**基于 CNN 的块（DWBlock）**来解决弱归纳偏置问题。
+- **解决挑战 B（解决弱归纳偏置）：** 设计了一种新的 Transformer 块，称为 **Hybridformer** 块。通过引入卷积模块，使得模型能够更有效地收敛。 Hybridformer 块使用**不含参数的池化操作**代替多头自注意力（multi-head self-attention），并结合了一个**基于 CNN 的块（DWBlock）** 来解决弱归纳偏置问题。
 
 - **解决挑战 C（有效结合特征）：** 设计了一个**圆形特征交互（Circular Feature Interaction, CFI）模块**，包含基于注意力的 **CNN-to-Transformer (C2T)** 和 **Transformer-to-CNN (T2C)** 块。
 
@@ -238,7 +238,7 @@ Transformer编码器用于提取全局特征。
 
 - **阶段结构：** 第1到第4阶段分别包含 3、3、6 和 3 个 Hybridformer 块。
 
-**Hybridformer 块 (Hybridformer Block)：**用于解决传统Transformer**弱归纳偏置**（weak inductive bias）问题而设计的新型块。
+**Hybridformer 块 (Hybridformer Block)**：用于解决传统Transformer**弱归纳偏置**（weak inductive bias）问题而设计的新型块。
 
 - **构成：** 它由三个堆叠的残差子块组成，包含关键操作：**池化操作 (Pooling Operation)**、**深度卷积块 (DWBlock)** 和 **多层感知机 (MLP)**。
 
@@ -263,7 +263,13 @@ Transformer编码器用于提取全局特征。
 
 - **Hybridformer 块过程 (第** $l$**层)：**
     
-    $$\widetilde X^l=Pooling(X^{l−1})+X^{l−1},\\ \overline X^l=DWBlock(\widetilde X^l)+\widetilde X^l,\\X^l=MLP(\overline X^l)+\overline X^l$$
+    $$
+    \begin{aligned}
+    \widetilde{X}^l &= \operatorname{Pooling}(X^{l-1}) + X^{l-1} \\
+    \overline{X}^l &= \operatorname{DWBlock}(\widetilde{X}^l) + \widetilde{X}^l \\
+    X^l &= \operatorname{MLP}(\overline{X}^l) + \overline{X}^l
+    \end{aligned}
+    $$
     
     其中 $\widetilde X^l$、$\overline X^l$ 和 $X^l$分别表示 $Pooling$、$DWBlock$和 `Hybridformer` 块的输出。
     
@@ -374,9 +380,9 @@ $$CFI=T2C(C2T(X_C)⊗X_T)⊗X_C$$
 
 - **对称层：** 解码器中每一层的卷积层都与其在CNN编码器中对称的相应层保持一致。
 
-- **连接和上采样：** 使用**跳跃连接（Skip connection）** 来整合编码器和解码器的特征。使用**转置卷积（Transposed convolution）**进行特征图的上采样操作。
+- **连接和上采样：** 使用**跳跃连接（Skip connection）** 来整合编码器和解码器的特征。使用**转置卷积（Transposed convolution）** 进行特征图的上采样操作。
 
-- **特殊模块：** 在解码器的**最底层（bottom layer）**，设计了一个专门用于学习**双侧大脑差异（bilateral brain differences）**的模块。
+- **特殊模块：** 在解码器的**最底层（bottom layer）**，设计了一个专门用于学习**双侧大脑差异（bilateral brain differences）** 的模块。
 
 **双侧差异学习模块 (Bilateral Difference Learning Module, BDL)**
 
@@ -561,7 +567,7 @@ $$L=α(1−\frac {2∑\hat y^ny^n+ϵ} {∑(\hat y^n+y^n)+ϵ})+β(−{E} [y^nlog\
 
 - **结论：** 所提出的方法优于所有SOTA的2D和3D方法。
 
-- **与AIS特定方法的比较：** 它还显著优于7种针对AIS的特定方法（包括ISNet、LambdaUNet等），所有 P 值都小于0.00$。
+- **与AIS特定方法的比较：** 它还显著优于7种针对AIS的特定方法（包括ISNet、LambdaUNet等），所有 P 值都小于 0.001。
 
 - **3D与2D方法的对比：** 3D方法的性能优于2D方法，这表明3D空间信息可能有助于更好地将病灶与正常脑组织区分开。
 
@@ -776,7 +782,7 @@ $$L=α(1−\frac {2∑\hat y^ny^n+ϵ} {∑(\hat y^n+y^n)+ϵ})+β(−{E} [y^nlog\
 
 这部分实验探索了BDL模块放置在解码器不同级别时的有效性。
 
-- **实验发现**：随着BDL在解码器中的位置逐渐加深，分割性能也逐渐提高，并在**最深（第5级）**的位置达到了最佳分割结果（Dice为61.63±20.07%）。
+- **实验发现**：随着BDL在解码器中的位置逐渐加深，分割性能也逐渐提高，并在**最深（第5级）** 的位置达到了最佳分割结果（Dice为61.63±20.07%）。
 
 - **解释**：这可能是因为在解码器最深层（ deepest level）的特征图上，左右对称区域的特征更可能源自原始图像中的对称区域。因此，BDL模块能够有效地捕获大脑两侧的特征差异。
 

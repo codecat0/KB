@@ -69,7 +69,7 @@ Code: https://github.com/ChongQingNoSubway/SelfReg-UNet
 
 - 在ViT-UNet中，**patch embedding block**是输入投影块和第一个编码器块的结合体。
 
-- 最后一个 **上采样（up-sampling）**块（即最后一层扩展patch的部分）也被视为解码器中的最后一层。
+- 最后一个 **上采样（up-sampling）** 块（即最后一层扩展patch的部分）也被视为解码器中的最后一层。
 
 - 每个编码器/解码器块由两个连续的卷积或Transformer子块组成（L=2）。
 

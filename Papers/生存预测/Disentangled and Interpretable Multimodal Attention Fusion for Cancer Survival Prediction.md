@@ -104,7 +104,7 @@ Code: https://github.com/Trustworthy-AI-UU-NKI/DIMAF
 
 该机制的目标是明确地建模**模态内和模态间的相互作用**，从而分别获得**模态特有和模态共享的表示**。
 
-**模态内相互作用（Modality-Specific Information）：**为了编码**模态特有信息**，模型使用了**两个自注意力层**（Self-Attention Layers）：
+**模态内相互作用（Modality-Specific Information）**：为了编码**模态特有信息**，模型使用了**两个自注意力层**（Self-Attention Layers）：
 
 - **转录组学模态特有表示**$Z_{gg,i}^p \in \mathbb R^{N_g \times D_z}$。
 
@@ -118,7 +118,7 @@ Code: https://github.com/Trustworthy-AI-UU-NKI/DIMAF
 
 - $d$**：** 是一个稳定注意力分数的缩放参数。
 
-**模态间相互作用（Modality-Shared Information）：**为了编码**模态共享信息**，模型使用了**两个交叉注意力层**（Cross-Attention Layers）：
+**模态间相互作用（Modality-Shared Information）**：为了编码**模态共享信息**，模型使用了**两个交叉注意力层**（Cross-Attention Layers）：
 
 - **WSI-到-转录组学共享表示** $Z^p_{hg,i} \in \mathbb{R}^{N_g \times D_z}$。
 
@@ -144,14 +144,14 @@ Code: https://github.com/Trustworthy-AI-UU-NKI/DIMAF
 
 为了强制解耦并学习到真正区分开的模态特有和模态共享表示，模型使用了基于**距离相关性 (Distance Correlation, DC)** 的解耦损失 $L_{dis}$。
 
-- **解耦损失的构成 ：**解耦损失$L_{dis}$ 包含两个部分，对应于图 中的 D1 和 D2 两种解耦类型：$L_{dis}=DC(Z_{gg},Z_{hh})+DC([Z_{gg},Z_{hh}],[Z_{hg},Z_{gh}]$。其中，$\mathbf{Z}_{gg}, \mathbf{Z}_{hh}, \mathbf{Z}_{hg}, \mathbf{Z}_{gh} \in \mathbb{R}^{B \times D_z}$ 是堆叠了批次大小 $B$ 的解耦表示。
+- **解耦损失的构成**：解耦损失$L_{dis}$ 包含两个部分，对应于图 中的 D1 和 D2 两种解耦类型：$L_{dis}=DC(Z_{gg},Z_{hh})+DC([Z_{gg},Z_{hh}],[Z_{hg},Z_{gh}]$。其中，$\mathbf{Z}_{gg}, \mathbf{Z}_{hh}, \mathbf{Z}_{hg}, \mathbf{Z}_{gh} \in \mathbb{R}^{B \times D_z}$ 是堆叠了批次大小 $B$ 的解耦表示。
     
     - **第一项** $\text{DC}(\mathbf{Z}_{gg}, \mathbf{Z}_{hh})$ **(D1)：** 旨在促进**两个模态特有表示**（转录组学特有 $Z_{gg}$ 和 WSI 特有 $Z_{hh}$）之间的解耦。
     
     - **第二项** $\text{DC}([\mathbf{Z}_{gg}, \mathbf{Z}_{hh}], [\mathbf{Z}_{hg}, \mathbf{Z}_{gh}])$ **(D2)：** 旨在促进**模态特有表示的组合**和**模态共享表示的组合**之间的解耦。
     
 
-- **距离相关性 (Distance Correlation, DC) ：**距离相关性 $\text{DC}(\mathbf{Z}_1, \mathbf{Z}_2)$ 是衡量两个表示之间依赖性的统计指标。$DC(Z1,Z2)=\frac {dCov(Z_1,Z_2)}{\sqrt {dCov(Z_1,Z_1)dCov(Z_2,Z_2)}}$
+- **距离相关性 (Distance Correlation, DC)**：距离相关性 $\text{DC}(\mathbf{Z}_1, \mathbf{Z}_2)$ 是衡量两个表示之间依赖性的统计指标。$DC(Z1,Z2)=\frac {dCov(Z_1,Z_2)}{\sqrt {dCov(Z_1,Z_1)dCov(Z_2,Z_2)}}$
     
     - $\text{dCov}(X, Y)$**（距离协方差）：** $\text{dCov}(X, Y)$ 衡量 $X$ 和$Y$ 之间的（欧几里得）距离协方差。它的直观理解是，通过比较 $X$ 和 $Y$ 内部的成对距离，来评估一个变量的变化如何对应于另一个变量的变化。
     
@@ -188,7 +188,7 @@ Code: https://github.com/Trustworthy-AI-UU-NKI/DIMAF
     - 这个线性预测器 $f_{surv}$ 作用于这些连接后的解耦表示，计算出风险得分 $r_i$。
     
 
-- **模型优化（Optimization）：**风险得分 $r_i$ 是通过优化**Cox偏对数似然**（Cox partial log likelihood）来确定的。损失函数：$L_{surv}=−∑_{i∈U}(r_i−log(∑_{j∈K_i}e^{r_j}))$
+- **模型优化（Optimization）**：风险得分 $r_i$ 是通过优化**Cox偏对数似然**（Cox partial log likelihood）来确定的。损失函数：$L_{surv}=−∑_{i∈U}(r_i−log(∑_{j∈K_i}e^{r_j}))$
     
     - $U$ 是**未删失患者**（uncensored patients）的集合。未删失患者是指观察到事件（如死亡）发生的患者。
     

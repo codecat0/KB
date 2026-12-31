@@ -70,39 +70,47 @@ Code: https://github.com/wjh892521292/LKM-UNet
 
 **连续系统描述**：这些模型起源于描述一类连续的动态系统，其核心数学形式是一阶线性常微分方程（ODE）：
 
-$$h^′(t)=Ah(t)+Bx(t)  
-\\  
-y(t)=Ch(t)$$
+$$
+\begin{aligned}
+h'(t) &= A h(t) + B x(t) \\
+y(t) &= C h(t)
+\end{aligned}
+$$
 
 其中：
 
-- $h(t)∈R^N$ 是隐藏状态（对应模型的内部记忆或中间表示）；
+- $h(t) \in \mathbb{R}^N$ 是隐藏状态（对应模型的内部记忆或中间表示）；
 
-- $x(t)$是输入（可以是一维函数或序列）；
+- $x(t)$ 是输入（可以是一维函数或序列）；
 
-- $A∈R^{N×N}$是状态转移矩阵（描述状态的动态变化）；
+- $A \in \mathbb{R}^{N \times N}$ 是状态转移矩阵（描述状态的动态变化）；
 
-- $B∈R^N$ 和 $C∈R^N$分别是输入映射和输出映射的参数（投影矩阵/向量）。
+- $B \in \mathbb{R}^N$ 和 $C \in \mathbb{R}^N$ 分别是输入映射和输出映射的参数（投影矩阵/向量）。
 
-**从连续系统到离散版本**：实际应用中多为离散的序列建模，因此需要将连续系统通过时间间隔 Δ 进行离散化。使用零阶保持（Zero-Order Hold, ZOH）进行离散化，得到：
+**从连续系统到离散版本**：实际应用中多为离散的序列建模，因此需要将连续系统通过时间间隔 $\Delta$ 进行离散化。使用零阶保持（Zero-Order Hold, ZOH）进行离散化，得到：
 
-$$\hat A=exp(ΔA) \\ \hat B=(ΔA)^{−1}(exp(ΔA)−I)ΔB$$
+$$\hat{A} = \exp(\Delta A), \quad \hat{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)\Delta B$$
 
-这里，$exp(ΔA)$表示矩阵指数，表示在时间$Δ$内状态的演变。
+这里，$\exp(\Delta A)$ 表示矩阵指数，表示在时间 $\Delta$ 内状态的演变。
 
 离散后，系统方程变为：
 
-$$h^′(t)=\hat Ah(t)+\hat Bx(t) \\ y(t)=Ch(t)$$
+$$
+\begin{aligned}
+h'(t) &= \hat{A} h(t) + \hat{B} x(t) \\
+y(t) &= C h(t)
+\end{aligned}
+$$
 
 与连续版形式相似，但参数已由连续到离散转换得来。
 
-**输出计算**：最终输出 $y(t)$由输入序列 $x(t)$和一个结构化卷积核 $K$进行卷积（在序列长度$L$上）：
+**输出计算**：最终输出 $y(t)$ 由输入序列 $x(t)$ 和一个结构化卷积核 $K$ 进行卷积（在序列长度 $L$ 上）：
 
-$$y=x∗ \hat K$$
+$$y = x * \hat{K}$$
 
 其中：
 
-$$\hat K=(C \hat B,C\hat {AB},C\hat A^{L−1} \hat B)$$
+$$\hat{K} = (C\hat{B}, C\hat{A}\hat{B}, C\hat{A}^{L-1}\hat{B})$$
 
 这是将状态空间模型中的参数通过矩阵乘积组合，形成一个结构化的卷积核，能高效捕获长距离依赖。
 
@@ -143,7 +151,7 @@ $$\hat K=(C \hat B,C\hat {AB},C\hat A^{L−1} \hat B)$$
     - 这两个模块的数学表达为：
     
 
-$$F_l^′=PiM(Fl),F_l^{′′}=PaM(F_l^′),F_{l+1}=Down-sampling(F_l^{′′})$$
+$$F_l' = \operatorname{PiM}(F_l), \quad F_l'' = \operatorname{PaM}(F_l'), \quad F_{l+1} = \operatorname{Down\text{-}sampling}(F_l'')$$
 
 - 这表明在每一层，特征在经过像素级和块级SSM处理后，被下采样以获得更深层次的多尺度特征。
 
@@ -202,7 +210,7 @@ $$F_l^′=PiM(Fl),F_l^{′′}=PaM(F_l^′),F_{l+1}=Down-sampling(F_l^{′′})$
         
         - **特征图池化（Pooling）**：
             
-            - 输入特征图 $F_l^′$（大小为$H×W$）首先经过一个尺寸为$m×n$的池化层。
+            - 输入特征图 $F_l'$（大小为 $H \times W$）首先经过一个尺寸为 $m \times n$ 的池化层。
             
             - 这样，每个子核（大小为 $m×n$）的局部信息被压缩成一个代表值。
             
@@ -218,7 +226,7 @@ $$F_l^′=PiM(Fl),F_l^{′′}=PaM(F_l^′),F_{l+1}=Down-sampling(F_l^{′′})$
         
         - **反池化（Unpooling）**：
             
-            - 经过Mamba处理后的信息（$W_l^′$）被反池化（Unpooling）到原始的特征图尺寸。
+            - 经过Mamba处理后的信息（$W_l'$）被反池化（Unpooling）到原始的特征图尺寸。
             
             - 这一操作将全局信息融合到原始空间中
             

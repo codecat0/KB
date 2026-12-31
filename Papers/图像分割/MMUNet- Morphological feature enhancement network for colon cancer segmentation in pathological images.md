@@ -243,7 +243,7 @@ Code: https://github.com/Yuanhaojun513/MMUNet
 
 ![[image 13 2.webp|image 13 2.png]]
 
-- 发现原始的ConvNeXt块的性能低于普通双卷积，原因在于其对复杂的病理图像而言，**Layer Norm不如Batch Norm有效，**更难以捕获多层次、多尺度的特征。
+- 发现原始的ConvNeXt块的性能低于普通双卷积，原因在于其对复杂的病理图像而言，**Layer Norm不如Batch Norm有效，** 更难以捕获多层次、多尺度的特征。
 
 - 替换Layer Norm为Batch Norm后，性能指标显著改善，进一步与MCNB、MCNEAB结合，性能达到更优水平。
 

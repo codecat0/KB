@@ -322,7 +322,7 @@ $$
 - $\tilde{\mathbf{Q}}_r = \{\tilde{\mathbf{q}}_i\}$: 量化并经 $W_m$ 映回的 region 嵌入集合
 - $\beta$: commitment 权重，取 0.25（沿 VQ-VAE）
 
-##### 公式 (10): [[向量量化|$\ell_2$ 重建损失]]
+##### 公式 (10): [[向量量化|重建损失]]（$\ell_2$）
 
 $$
 \mathcal{L}_{\mathrm{recon}} = \left\|\tilde{\mathbf{Q}}_r - \mathbf{Q}_r\right\|_2^2

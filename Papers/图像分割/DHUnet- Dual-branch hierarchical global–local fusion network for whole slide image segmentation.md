@@ -197,9 +197,9 @@ DHUnet中的局部编码器（local encoder）的构建方法，主要依托于*
 
 - 输出特征图的通道数为𝐶，大小为(h/4)×(w/4)，因为每次卷积后空间尺度减半；最后在该特征图后面附加一个层归一化（LN）。
 
-$$𝑥^𝑙_{stem} = Stem(𝑥)，$$
+$$x^l_{\mathrm{stem}} = \mathrm{Stem}(x)$$
 
-$𝑥^𝑙_{stem}$属于尺寸为（h/4）×（w/4）×𝐶的张量。
+$x^l_{\mathrm{stem}}$ 属于尺寸为 $(h/4) \times (w/4) \times C$ 的张量。
 
 **ConvNeXt块（CNB）进行局部特征融合**
 
@@ -220,9 +220,9 @@ $𝑥^𝑙_{stem}$属于尺寸为（h/4）×（w/4）×𝐶的张量。
 
 - 该结构可以用以下公式表达：
 
-$$𝑥^𝑙_𝑖 = 𝑥^𝑙_{𝑖−1} + PWConv_2(GELU(PWConv_1(LN(DWConv(𝑥^𝑙_{𝑖−1})))))，$$
+$$x^l_i = x^l_{i-1} + \mathrm{PWConv}_2(\mathrm{GELU}(\mathrm{PWConv}_1(\mathrm{LN}(\mathrm{DWConv}(x^l_{i-1})))))$$
 
-其中，$𝑥^𝑙_𝑖$表示第$𝑖$层的输出。
+其中，$x^l_i$ 表示第 $i$ 层的输出。
 
 **多层堆叠**
 
@@ -230,7 +230,7 @@ $$𝑥^𝑙_𝑖 = 𝑥^𝑙_{𝑖−1} + PWConv_2(GELU(PWConv_1(LN(DWConv(𝑥^
 
 - 目前的配置是每个阶段用3个连续的CNB（之前设定是（3,3,9,3），后来统一调整为（3,3,3,3））
 
-- 三个连续的CNB在第𝑖层的操作可以简写为：$𝑥^𝑙_𝑖 = CNB_3(𝑥^𝑙_{𝑖−1})$。
+- 三个连续的 CNB 在第 $i$ 层的操作可以简写为：$x^l_i = \mathrm{CNB}_3(x^l_{i-1})$。
 
 **与patch合并（Downsample）操作**
 
@@ -240,9 +240,9 @@ $$𝑥^𝑙_𝑖 = 𝑥^𝑙_{𝑖−1} + PWConv_2(GELU(PWConv_1(LN(DWConv(𝑥^
     
     - 具体计算公式：
     
-    $$𝑥^𝑙_𝑖 = CNB_3(DS(𝑥^𝑙_{𝑖−1}))，$$
+    $$x^l_i = \mathrm{CNB}_3(\mathrm{DS}(x^l_{i-1}))$$
     
-    其中，𝑥𝑙_𝑖尺寸为（$h/2^{i+1})×(w/2^{i+1})×2^{i-1}C$
+    其中，$x^l_i$ 尺寸为 $h/2^{i+1} \times w/2^{i+1} \times 2^{i-1}C$。
     
 
 - 这样逐步得到不同尺度的局部特征，用于后续融合。
@@ -271,7 +271,7 @@ $$x_{sc}=SC(x^l_i+x^g_i,f_{i+1})$$
 
 - $SC$：表示融合操作（由卷积、归一化等组成）
 
-**特征的上采样（Cross-scale Expand Layer）：**这是一个扩展空间分辨率的层，作用相当于上采样，与传统的反卷积不同，它通过多个不同核大小的转置卷积（transposed convolution）实现。
+**特征的上采样（Cross-scale Expand Layer）**：这是一个扩展空间分辨率的层，作用相当于上采样，与传统的反卷积不同，它通过多个不同核大小的转置卷积（transposed convolution）实现。
 
 - **功能**：
     
@@ -288,7 +288,13 @@ $$x_{sc}=SC(x^l_i+x^g_i,f_{i+1})$$
 
 ![[image 3 27.webp|image 3 27.png]]
 
-$$f_4=concat[transpose_t(SC(x^l_i+x^g_i))^T_{t=1}], f_4 \in R^{\frac {h} {8} \times \frac {w} {8} \times 4C} \\ f_i=concat[transpose_t(SC(x^l_i+x^g_i,f_{i+1}))^T_{t=1}], f_i \in R^{\frac {h} {2^i} \times \frac {w} {2^i} \times 2^{i-2}C}, i =2,3 \\ f_1=concat[transpose_t(SC(x^l_i+x^g_i,f_2))^T_{t=1}], f_1 \in R^{h \times w \times C}$$
+$$
+\begin{aligned}
+f_4 &= \operatorname{concat}\left[\operatorname{transpose}_t(SC(x^l_i + x^g_i))\right]_{t=1}^{T}, \quad f_4 \in \mathbb{R}^{\frac{h}{8} \times \frac{w}{8} \times 4C} \\
+f_i &= \operatorname{concat}\left[\operatorname{transpose}_t(SC(x^l_i + x^g_i, f_{i+1}))\right]_{t=1}^{T}, \quad f_i \in \mathbb{R}^{\frac{h}{2^i} \times \frac{w}{2^i} \times 2^{i-2}C}, \quad i = 2, 3 \\
+f_1 &= \operatorname{concat}\left[\operatorname{transpose}_t(SC(x^l_i + x^g_i, f_2))\right]_{t=1}^{T}, \quad f_1 \in \mathbb{R}^{h \times w \times C}
+\end{aligned}
+$$
 
 - 使用多个转置卷积（$T$），参数$T$代表转置卷积的数量
 
@@ -372,9 +378,15 @@ $$Acc_c=\frac {TP_c+TN_c} {TP_c+TN_c+FP_c+FN_c}$$
 
 其中，$TN_c$代表实际非类别$c$且预测为非$c$的像素数。
 
-**多类别平均值：**对所有类别的指标取平均，得到整体的评估结果：
+**多类别平均值**：对所有类别的指标取平均，得到整体的评估结果：
 
-$$\hat {DSC}=\frac {1} {N_c}∑_{c=1}^{Nc}DSC_c\\ \hat {Jaccard}=\frac {1} {N_c}∑^{N_c}_{c=1}Jaccard_c \\ \hat {Acc}=\frac {1} {N_c}∑^{N_c}_{c=1}Acc_c$$
+$$
+\begin{aligned}
+\hat{\mathrm{DSC}} &= \frac{1}{N_c} \sum_{c=1}^{N_c} \mathrm{DSC}_c \\
+\hat{\mathrm{Jaccard}} &= \frac{1}{N_c} \sum_{c=1}^{N_c} \mathrm{Jaccard}_c \\
+\hat{\mathrm{Acc}} &= \frac{1}{N_c} \sum_{c=1}^{N_c} \mathrm{Acc}_c
+\end{aligned}
+$$
 
 这里，$N_c$为数据集中类别的总数。
 
@@ -390,7 +402,7 @@ $$\hat {DSC}=\frac {1} {N_c}∑_{c=1}^{Nc}DSC_c\\ \hat {Jaccard}=\frac {1} {N_c}
 
 **优化器**：使用常用的随机梯度下降（SGD）优化器，批量大小设为24。
 
-**参数调优**：参考已有文献，经过大量实验后，将平衡参数$α、β、γ$调为0.5、0.3和0.2。
+**参数调优**：参考已有文献，经过大量实验后，将平衡参数 $\alpha$、$\beta$、$\gamma$ 调为 0.5、0.3 和 0.2。
 
 **测试流程**：将模型预测得到的小块预测掩码，根据其在原始图片中的位置合并，并通过插值放大到原始全景图像的尺寸，最后计算上述评估指标。
 
@@ -496,7 +508,7 @@ $$\hat {DSC}=\frac {1} {N_c}∑_{c=1}^{Nc}DSC_c\\ \hat {Jaccard}=\frac {1} {N_c}
 
 ![[image 13 8.webp|image 13 8.png]]
 
-作者分析了在跨尺度扩展层中使用不同核尺寸的效果。通过比较单一尺度（如4×4或8×8核）和不同核组合（如[4×4,8×8]或[2×2,4×4]），**发现单一核（尤其是8×8或4×4）在Dice、Jaccard和Acc指标上表现较差，但其参数、计算量（FLOPs）更低，处理速度（FPS）更快。**这表明，具有重叠感受野的多尺度融合（如多核组合）能显著提高模型的分割性能，同时在参数和计算成本方面具有优势（表8）。因此，作者推荐使用[4×4, 8×8, 16×16, 32×32]和[2×2, 4×4]作为默认的跨尺度扩展层配置，以在性能和效率之间取得平衡。
+作者分析了在跨尺度扩展层中使用不同核尺寸的效果。通过比较单一尺度（如4×4或8×8核）和不同核组合（如[4×4,8×8]或[2×2,4×4]），**发现单一核（尤其是8×8或4×4）在Dice、Jaccard和Acc指标上表现较差，但其参数、计算量（FLOPs）更低，处理速度（FPS）更快。** 这表明，具有重叠感受野的多尺度融合（如多核组合）能显著提高模型的分割性能，同时在参数和计算成本方面具有优势（表8）。因此，作者推荐使用[4×4, 8×8, 16×16, 32×32]和[2×2, 4×4]作为默认的跨尺度扩展层配置，以在性能和效率之间取得平衡。
 
 ## 5.3 讨论
 

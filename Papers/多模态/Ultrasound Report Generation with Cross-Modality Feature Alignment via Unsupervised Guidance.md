@@ -90,7 +90,7 @@ Code: https://github.com/LijunRio/Ultrasound-Report-Generation
 
 - **增强报告生成：** 为了提高模型学习长而复杂医学报告的**全局语义**的能力，设计了相似性比较机制来生成**更准确、更长**的报告。
 
-- **计算相似性：** 在训练过程中，该方法计算**预测报告**与**真实报告（ground truth reports）**之间的整体相似性（包括词级别和全局语义相似性），以捕捉文本报告的全局语义，从而产生更准确、更全面、更贴合真实的输出。
+- **计算相似性：** 在训练过程中，该方法计算**预测报告**与**真实报告（ground truth reports）** 之间的整体相似性（包括词级别和全局语义相似性），以捕捉文本报告的全局语义，从而产生更准确、更全面、更贴合真实的输出。
 
 **主要贡献：**
 
@@ -172,7 +172,7 @@ Code: https://github.com/LijunRio/Ultrasound-Report-Generation
 
 - **任务性质：** 因此，研究者认为放射学报告生成和超声报告生成**不应被视为完全相同的任务**。
 
-**超声图像的特殊性：**与 X 射线不同，超声成像本质上是**三维的**，这为数据处理提供了两种选择：
+**超声图像的特殊性**：与 X 射线不同，超声成像本质上是**三维的**，这为数据处理提供了两种选择：
 
 - 将其作为**三维视频**处理。
 
@@ -180,11 +180,11 @@ Code: https://github.com/LijunRio/Ultrasound-Report-Generation
 
 **超声报告生成领域的现有研究：**
 
-- **视频格式的研究（Video Format Studies）：**现有以视频格式进行的研究主要集中在**胎儿筛查**方面。
+- **视频格式的研究（Video Format Studies）**：现有以视频格式进行的研究主要集中在**胎儿筛查**方面。
     
     - **CNN-LSTM 模型：** 研究者提出了一个基于 **CNN-LSTM 的超声视频字幕生成模型** ，用于模拟医生在妊娠中期扫描时的口头描述。
     
-    - **注视引导网络：** 利用医生的**注视图谱（gaze maps）**来引导网络关注图像中的感兴趣区域，从而提高了生成描述的质量。
+    - **注视引导网络：** 利用医生的**注视图谱（gaze maps）** 来引导网络关注图像中的感兴趣区域，从而提高了生成描述的质量。
     
 
 - **二维图像格式的研究（2D Image Studies）**
@@ -196,9 +196,9 @@ Code: https://github.com/LijunRio/Ultrasound-Report-Generation
 
 该论文提出的超声报告生成框架包含以下三个核心模块：
 
-- **知识蒸馏器 (Knowledge Distiller, KD)：**从超声报告中获取**先验知识（prior knowledge）**
+- **知识蒸馏器 (Knowledge Distiller, KD)**：从超声报告中获取**先验知识（prior knowledge）**
 
-- **知识匹配的视觉特征提取器 (Knowledge Matched Visual Extractor, KMVE)：**提取与文本相关的视觉特征，并基于获取的先验知识来**对齐视觉和文本特征**
+- **知识匹配的视觉特征提取器 (Knowledge Matched Visual Extractor, KMVE)**：提取与文本相关的视觉特征，并基于获取的先验知识来**对齐视觉和文本特征**
 
 - **报告生成器 (Report Generator, RG)：使用对齐后的视觉特征生成超声报告**
 
@@ -271,7 +271,7 @@ KD 过程包括三个阶段：**报告嵌入（Report Embedding）**、**降维�
     
     - 为了与知识主题 $T$ 的大小对齐，$V_{avg}$ 被进一步转换为 $V'_{avg} \in R^K$（$K$ 是知识主题的数量）。
     
-    - 这种降维使得KMVE模块能够计算损失函数（$L_{kmve}$），公式如下：$L_{kmve}=−∑_{i=1}^K(t_i×log(S_f(V_{avg}^′)))$  
+    - 这种降维使得KMVE模块能够计算损失函数（$L_{kmve}$），公式如下：$L_{kmve} = -\sum_{i=1}^{K} (t_i \times \log(S_f(V_{avg}')))$
         其中，$t_i$ 代表知识主题 $T$ 中的每个聚类（cluster），作为伪标签；$S_f(\cdot)$ 是SoftMax函数。
     
 
@@ -291,7 +291,7 @@ KD 过程包括三个阶段：**报告嵌入（Report Embedding）**、**降维�
         
         - **前馈网络（FFN）：** MHA 的输出接着通过 FFN。
         
-        - **规范化：** 重要的是，MHA 和 FFN 之后都跟随**残差连接（residual connection）**和**层归一化（Layer Normalization, LN）**操作。
+        - **规范化：** 重要的是，MHA 和 FFN 之后都跟随**残差连接（residual connection）** 和**层归一化（Layer Normalization, LN）** 操作。
         
     
     - **Transformer 解码器 (TD)：**
@@ -316,7 +316,7 @@ KD 过程包括三个阶段：**报告嵌入（Report Embedding）**、**降维�
         
         - **向量表示：** 真实报告和预测报告分别表示为向量 $y_e \in \mathbb{R}^{768}$ 和 $p_e \in \mathbb{R}^{768}$。
         
-        - **余弦相似度：** 计算这些向量之间的**余弦相似度（cosine similarity）**来确定相似性分数 $S$。
+        - **余弦相似度：** 计算这些向量之间的**余弦相似度（cosine similarity）** 来确定相似性分数 $S$。
         
         - **规范化：** 应用 **RELU 激活函数**确保相似性分数 $S$ 介于 0 和 1 之间，$S=f_{relu}(f_{cs}(y_e,p_e))$，其中 $f_{relu}$ 和 $f_{cs}$ 分别代表 RELU 激活函数和余弦相似度函数。
         
@@ -324,7 +324,7 @@ KD 过程包括三个阶段：**报告嵌入（Report Embedding）**、**降维�
     - **SC 损失函数：** $L_{SC}$ 定义为相似性分数的负对数，并对报告中的所有句子求和$L_{SC}=−∑_{i=1}^{N_r} log(S_i)$
     
 
-- **训练策略：**在训练阶段，框架结合了三种损失（$L_{KMVE}$、 $L_{TF}$ 和 $L_{SC}$）。训练步骤如下：
+- **训练策略**：在训练阶段，框架结合了三种损失（$L_{KMVE}$、 $L_{TF}$ 和 $L_{SC}$）。训练步骤如下：
     
     1. 模型首先计算 $L_{KMVE}$ 和 $L_{TF}$ 损失。
     
