@@ -25,6 +25,7 @@ $$
 - [[SA-FracNet]]: 公开 80 例 Dice 75.46。
 - [[M2SUXNet]]: Eq. [13] 作为评价指标；自划 55 例测试集 Dice 75.34%。
 - [[MAPNet]]: 私有 600 例数据 2D 投影空间 Dice 85.41 ± 3.35%（测试 50 例 CT / 301 骨折），与 3D 病灶级 Dice 口径不可直接比较。
+- [[CMSA-Net]]: SUN-SEG 主评测指标；PVTv2-B2 版 Easy-Seen 92.6、Easy-Unseen 80.3、Hard-Seen 88.9、Hard-Unseen 81.3（Table 1/2）。
 
 ## 相关概念
 - [[Dice损失]]

@@ -1,0 +1,174 @@
+{
+  "BGF-YOLO- Enhanced YOLOv8 with Multiscale Attentional Feature Fusion for Brain Tumor Detection": {
+    "venue": "MICCAI",
+    "title": "BGF-YOLO多尺度注意力脑肿瘤检测"
+  },
+  "Pinwheel-shaped Convolution and Scale-based Dynamic Loss forInfrared Small Target Detection": {
+    "venue": "AAAI",
+    "title": "风车卷积与尺度动态损失红外小目标检测"
+  },
+  "Leveraging large language and vision modelsfor knowledge extraction from large-scaleimage–text colonoscopy records": {
+    "venue": "Nature BME",
+    "title": "LLM与视觉模型抽取结肠镜知识"
+  },
+  "Token Contrast for Weakly-Supervised Semantic Segmentation": {
+    "venue": "CVPR",
+    "title": "弱监督语义分割的Token对比"
+  },
+  "Qwen2.5-VL原理": {
+    "venue": "源码解读",
+    "title": "Qwen2.5-VL原理"
+  },
+  "MediCLIP- Adapting CLIP for Few-shot Medical Image Anomaly Detection": {
+    "venue": "MICCAI",
+    "title": "MediCLIP少样本医学图像异常检测"
+  },
+  "Lingshu- A Generalist Foundation Model for Unified Multimodal Medical Understanding and Reasoning": {
+    "venue": "arXiv",
+    "title": "灵枢统一多模态医学理解与推理基座"
+  },
+  "Ultrasound Report Generation with Cross-Modality Feature Alignment via Unsupervised Guidance": {
+    "venue": "TMI",
+    "title": "无监督跨模态特征对齐超声报告生成"
+  },
+  "Qwen2.5-VL Technical Report": {
+    "venue": "arXiv",
+    "title": "Qwen2.5-VL技术报告"
+  },
+  "Ultrasound Report Generation with MultimodalLarge Language Models for Standardized Texts": {
+    "venue": "arXiv",
+    "title": "多模态大模型结构化超声报告生成"
+  },
+  "EchoVLM- Dynamic Mixture-of-Experts Vision-Language Model for Universal Ultrasound Intelligence": {
+    "venue": "arXiv",
+    "title": "EchoVLM动态专家混合超声模型"
+  },
+  "MedSIGHT": {
+    "venue": "ICML",
+    "title": "MedSIGHT医学视觉定位理解"
+  },
+  "PathMR- Multimodal Visual Reasoning for Interpretable Pathology Analysis": {
+    "venue": "TMI",
+    "title": "PathMR可解释病理多模态视觉推理"
+  },
+  "Qwen3-VL原理": {
+    "venue": "源码解读",
+    "title": "Qwen3-VL原理"
+  },
+  "Med3DVLM- An Efficient Vision-Language Model for 3D Medical Image Analysis": {
+    "venue": "arXiv",
+    "title": "Med3DVLM高效3D医学视觉语言模型"
+  },
+  "Exploring Transfer Learning in Medical Image Segmentation using Vision-Language Models": {
+    "venue": "MIDL",
+    "title": "视觉语言模型医学图像分割迁移学习探索"
+  },
+  "MedCLIPSeg Probabilistic Vision–Language Adaptation for Data-Efficient and Generalizable Medical Image Segmentation": {
+    "venue": "CVPR",
+    "title": "MedCLIPSeg高效泛化医学图像分割"
+  },
+  "S²DENet Shallow suppression and deep enhancement network for general ultrasound image segmentation": {
+    "venue": "MIA",
+    "title": "S²DENet浅层抑制深层增强超声分割"
+  },
+  "LW-CTrans A lightweight hybrid network of CNN and Transformer for 3D medical image segmentation": {
+    "venue": "MIA",
+    "title": "LW-CTrans轻量3D医学图像分割"
+  },
+  "HookNet- multi-resolution convolutional neural networks for semantic segmentation in histopathology whole-slide images": {
+    "venue": "MIA",
+    "title": "HookNet病理切片多分辨率语义分割"
+  },
+  "Deep Multi-Magnification Networks for Multi-Class Breast Cancer Image Segmentation": {
+    "venue": "CMIG",
+    "title": "深度多倍率网络多类乳腺癌分割"
+  },
+  "PLUS- Plug-and-Play Enhanced Liver Lesion Diagnosis Model on Non-Contrast CT Scans": {
+    "venue": "MICCAI",
+    "title": "PLUS即插即用平扫CT肝病灶诊断"
+  },
+  "Swin-UMamba- Mamba-based UNet with ImageNet-based pretraining": {
+    "venue": "MICCAI",
+    "title": "Swin-UMamba预训练Mamba"
+  },
+  "MMUNet- Morphological feature enhancement network for colon cancer segmentation in pathological images": {
+    "venue": "BSPC",
+    "title": "MMUNet形态增强病理结肠癌分割"
+  },
+  "MAPNet": {
+    "venue": "IJCARS",
+    "title": "MAPNet多角度投影CT肋骨骨折分割"
+  },
+  "Hybrid CNN-Transformer Network With Circular Feature Interaction for Acute Ischemic Stroke Lesion Segmentation on Non-Contrast CT Scans": {
+    "venue": "TMI",
+    "title": "混合CNN-Transformer卒中分割"
+  },
+  "RF-DTR": {
+    "venue": "IJCAI",
+    "title": "RF-DTR渐进式骨折掩膜细化"
+  },
+  "MSVM-UNet- Multi-Scale Vision Mamba UNet for Medical Image Segmentation": {
+    "venue": "arXiv",
+    "title": "MSVM-UNet多尺度视觉Mamba医学分割"
+  },
+  "A robust image segmentation and synthesis pipeline for histopathology": {
+    "venue": "MIA",
+    "title": "面向组织病理的稳健图像分割与合成管线"
+  },
+  "Deep Rib Fracture Instance Segmentation and Classification from CT on the RibFrac Challenge": {
+    "venue": "arXiv",
+    "title": "RibFrac挑战赛肋骨骨折分割分类"
+  },
+  "ASPS- Augmented Segment Anything Model for Polyp Segmentation": {
+    "venue": "MICCAI",
+    "title": "ASPS增强SAM息肉分割"
+  },
+  "Invasive carcinoma segmentation in whole slide images using MS-ResMTUNet": {
+    "venue": "Heliyon",
+    "title": "MS-ResMTUNet浸润癌分割"
+  },
+  "DHUnet- Dual-branch hierarchical global–local fusion network for whole slide image segmentation": {
+    "venue": "BSPC",
+    "title": "DHUnet双分支全局局部融合全切片分割"
+  },
+  "Perspective+ Unet- Enhancing Segmentation with Bi-Path Fusion and Efficient Non-Local Attention for Superior Receptive Fields": {
+    "venue": "MICCAI",
+    "title": "Perspective双路径融合分割"
+  },
+  "SA-FracNet": {
+    "venue": "TMM",
+    "title": "SA-FracNet形状感知肋骨骨折分割"
+  },
+  "M2SUXNet": {
+    "venue": "QIMS",
+    "title": "M2SUXNet多流多尺度肋骨骨折分割"
+  },
+  "SelfReg-UNet- Self-Regularized UNet for Medical Image Segmentation": {
+    "venue": "MICCAI",
+    "title": "SelfReg-UNet自正则医学分割"
+  },
+  "SegMamba- Long-range Sequential Modeling Mamba For 3D Medical Image Segmentation": {
+    "venue": "MICCAI",
+    "title": "SegMamba长程序列3D分割"
+  },
+  "LKM-UNet- Large Kernel Vision Mamba for Medical Segmentation elevates SSMs beyond Convolution and Self-attention": {
+    "venue": "MICCAI",
+    "title": "LKM-UNet大核视觉Mamba分割"
+  },
+  "脑出血论文调研": {
+    "venue": "",
+    "title": "脑出血论文调研"
+  },
+  "CellViT- Vision Transformers for precise cell segmentation and classification": {
+    "venue": "MIA",
+    "title": "CellViT精准细胞分割与分类"
+  },
+  "Segment Anything": {
+    "venue": "ICCV",
+    "title": "分割一切：Segment Anything"
+  },
+  "Disentangled and Interpretable Multimodal Attention Fusion for Cancer Survival Prediction": {
+    "venue": "MICCAI",
+    "title": "可解释解耦多模态注意力融合癌症生存预测"
+  }
+}

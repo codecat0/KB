@@ -4,3 +4,8 @@ site/public/
 site/.quartz-cache/
 site/content/
 site/tsconfig.tsbuildinfo
+
+site/.wechat.env
+site/.wechat-cache/
+site/.wechat-preview/
+site/.wechat-state.json
