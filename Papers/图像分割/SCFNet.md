@@ -426,7 +426,7 @@ $$
 5. **统计与评测细节**：全部结果为单次运行点值，无 std/置信区间/显著性检验；已见场景领先 +0.04～+1.71 pp，无法判断是否超出运行波动；未见集样本量小（STU 42 例、ETIS 196 例、PH2 200 例），个别指标的微小差距（PH2 +0.08）不具统计意义；未报告每数据集来源划分清单。
 6. **写作与笔误**：
    - 硬件写作 "NVIDIA RTX 3000 Ti"——不存在该型号（可能为 RTX 3090 Ti 之误）；
-   - "DSC and IoU gaps widen to 10.86% and 11.52%" 应为**百分点（pp）**而非 %；
+   - "DSC and IoU gaps widen to 10.86% and 11.52%" 应为 **百分点（pp）** 而非 %；
    - 称对比了 "nine state-of-the-art segmentation methods"，其中把 UNet 也算作 SOTA 之一；
    - §3.1 把 CVC-ColonDB/ETIS 的偏移归结为 "resolution-induced shifts"，无依据；
    - 结论称 IAFD "decomposes semantic information"，实际是对低层**特征**做 Haar 频带分解，"semantic" 用词不准确；
