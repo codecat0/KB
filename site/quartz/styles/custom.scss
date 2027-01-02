@@ -837,3 +837,98 @@ footer ul {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- 文章互动：阅读 / 点赞 ---------- */
+
+.engagement {
+  margin: 1.6rem 0 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  font-family: var(--codeFont);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--gray);
+}
+
+.engagement-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.engagement-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.engagement-item strong {
+  color: var(--darkgray);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.engagement-like {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.78rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.6);
+  color: var(--darkgray);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.engagement-like:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.engagement-like:active {
+  transform: scale(0.96);
+}
+
+.engagement-like.is-liked {
+  border-color: var(--secondary);
+  color: var(--secondary);
+  background: rgba(127, 43, 43, 0.08);
+}
+
+.engagement-heart {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.engagement-like.is-liked .engagement-heart {
+  color: var(--secondary);
+}
+
+.engagement-error {
+  opacity: 0.7;
+}
+
+/* ---------- 评论区 ---------- */
+
+.comments-section {
+  margin: 2rem 0 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--lightgray);
+}
+
+.comments-heading {
+  margin: 0 0 1rem;
+  font-family: var(--headerFont);
+  font-size: 1.12rem;
+  color: var(--dark);
+}

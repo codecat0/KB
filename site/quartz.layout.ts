@@ -1,6 +1,8 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
+import type { QuartzComponentProps } from "./quartz/components/types"
 import type { FileTrieNode } from "./quartz/util/fileTrie"
 import * as Component from "./quartz/components"
+import { interactionConfig } from "./interaction.config"
 
 const explorerOptions = {
   folderDefaultState: "open" as const,
@@ -16,11 +18,45 @@ const explorerOptions = {
   },
 }
 
+const isPaperArticle = (page: QuartzComponentProps) => {
+  const slug = page.fileData.slug ?? ""
+  if (!slug.startsWith("Papers/")) return false
+  if (slug.endsWith("/index")) return false
+  if (slug.split("/")[1] === "assets") return false
+  return true
+}
+
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
   header: [],
-  afterBody: [],
+  afterBody: [
+    Component.Sakura(),
+    Component.ConditionalRender({
+      component: Component.Engagement({
+        supabaseUrl: interactionConfig.supabase.url,
+        supabaseAnonKey: interactionConfig.supabase.anonKey,
+      }),
+      condition: isPaperArticle,
+    }),
+    Component.ConditionalRender({
+      component: Component.Comments({
+        provider: "giscus",
+        options: {
+          repo: interactionConfig.giscus.repo,
+          repoId: interactionConfig.giscus.repoId,
+          category: interactionConfig.giscus.category,
+          categoryId: interactionConfig.giscus.categoryId,
+          mapping: "pathname",
+          strict: false,
+          reactionsEnabled: true,
+          inputPosition: "top",
+          lang: "zh-CN",
+        },
+      }),
+      condition: isPaperArticle,
+    }),
+  ],
   footer: Component.Footer({
     links: {
       GitHub: "https://github.com/codecat0/KB",
